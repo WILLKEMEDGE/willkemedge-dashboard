@@ -206,6 +206,15 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* iOS Safari zooms the page into any field set below 16px. Phones get 16px
+     text in every field; the two :not()s give this rule more weight than a
+     single text-* utility, so no field can opt back down by accident. */
+  @media (max-width: 639px) {
+    :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+      font-size: 16px;
+    }
+  }
+
   /* Thin, unobtrusive scrollbars */
   *::-webkit-scrollbar { width: 10px; height: 10px; }
   *::-webkit-scrollbar-thumb {

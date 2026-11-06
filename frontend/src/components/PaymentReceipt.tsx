@@ -77,10 +77,10 @@ export default function PaymentReceipt({ data, className }: PaymentReceiptProps)
         </div>
         <span
           className={cn(
-            "rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
+            "rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider",
             data.unit_classification === "BUSINESS"
-              ? "bg-peri-100 text-peri-700 dark:bg-peri-900/30 dark:text-peri-300"
-              : "bg-sage-100 text-sage-700 dark:bg-sage-900/30 dark:text-sage-300",
+              ? "bg-surface-sunk text-content-secondary"
+              : "bg-info-soft text-teal-800 dark:text-teal-500",
           )}
         >
           {receipt.classificationLabel}
@@ -111,7 +111,7 @@ export default function PaymentReceipt({ data, className }: PaymentReceiptProps)
             key={item.label}
             className={cn(
               "flex items-center justify-between gap-4",
-              item.highlight && "mt-2 rounded-md bg-sage-50 px-3 py-2 dark:bg-sage-900/20",
+              item.highlight && "mt-2 rounded-md bg-sage-50 px-3 py-2 dark:bg-info-soft",
             )}
           >
             <span
@@ -142,14 +142,14 @@ export default function PaymentReceipt({ data, className }: PaymentReceiptProps)
       {receipt.outstandingBalance && (
         <>
           <Divider />
-          <div className="flex items-center justify-between gap-4 rounded-md bg-coral-50 px-3 py-2 dark:bg-coral-900/20">
+          <div className="flex items-center justify-between gap-4 rounded-md bg-coral-50 px-3 py-2 dark:bg-orange-500/10">
             <div className="flex items-center gap-2">
               <CreditCard className="h-3.5 w-3.5 text-coral-600" />
-              <span className="text-xs font-medium text-coral-700 dark:text-coral-300">
+              <span className="text-xs font-medium text-orange-800 dark:text-orange-500">
                 Outstanding Balance
               </span>
             </div>
-            <span className="tabular-nums text-sm font-bold text-coral-700 dark:text-coral-300">
+            <span className="tabular-nums text-sm font-bold text-orange-800 dark:text-orange-500">
               {receipt.outstandingBalance}
             </span>
           </div>
@@ -161,9 +161,9 @@ export default function PaymentReceipt({ data, className }: PaymentReceiptProps)
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-ink-400">
           <Building2 className="h-3 w-3" />
-          <span className="text-[10px]">Dr. Wilson Osoro — Property Management</span>
+          <span className="text-[11px]">Dr. Wilson Osoro — Property Management</span>
         </div>
-        <span className="text-[10px] text-ink-400">
+        <span className="text-[11px] text-ink-400">
           {data.unit_classification === "BUSINESS" ? "VAT Inc." : "VAT Exempt"}
         </span>
       </div>

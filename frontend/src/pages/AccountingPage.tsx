@@ -143,7 +143,7 @@ function GroupRows({ group, showHeading }: { group: Group; showHeading: boolean 
     <>
       {showHeading && (
         <TR className="bg-canvas-alt hover:bg-canvas-alt">
-          <TD colSpan={2} className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-600">{group.name}</TD>
+          <TD colSpan={2} className="text-[11px] font-semibold uppercase tracking-[0.12em] text-content-secondary">{group.name}</TD>
         </TR>
       )}
       {group.accounts.map((a) => (
@@ -400,7 +400,7 @@ function CoAView({ data, onOpenLedger }: { data: AccountingData; onOpenLedger: (
         {rows.map((a) => a.is_header ? (
           <TR key={a.code} className="bg-canvas-alt hover:bg-canvas-alt">
             <TD className="font-mono text-xs font-semibold text-ink-700">{a.code}</TD>
-            <TD colSpan={5} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-600">{a.name}</TD>
+            <TD colSpan={5} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-content-secondary">{a.name}</TD>
             <Num strong>{kes(a.closing)}</Num>
           </TR>
         ) : (
@@ -561,7 +561,7 @@ export function AccountingSuite() {
               <button key={t.key} role="tab" aria-selected={active} onClick={() => setTab(t.key)}
                 className={cn(
                   "flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-xs font-medium transition-all",
-                  active ? "bg-ink-900 text-canvas shadow-float" : "text-ink-600 hover:text-ink-900",
+                  active ? "bg-ink-900 text-canvas shadow-float" : "text-content-secondary hover:text-ink-900",
                 )}>
                 <Icon className="h-3.5 w-3.5" />{t.label}
               </button>
@@ -602,7 +602,7 @@ export function AccountingSuite() {
             <div className="glass flex overflow-hidden rounded-md">
               {(["account", "journal"] as const).map((v) => (
                 <button key={v} onClick={() => setView(v)}
-                  className={cn("px-3 py-2 text-xs font-medium", view === v ? "bg-ink-900 text-canvas" : "text-ink-600")}>
+                  className={cn("px-3 py-2 text-xs font-medium", view === v ? "bg-ink-900 text-canvas" : "text-content-secondary")}>
                   {v === "account" ? "By account" : "Journal"}
                 </button>
               ))}
@@ -624,7 +624,7 @@ export function AccountingSuite() {
             <div className="glass flex overflow-hidden rounded-md">
               {([["balances", "Closing balances"], ["movements", "Movements in period"]] as const).map(([v, label]) => (
                 <button key={v} onClick={() => setMode(v)}
-                  className={cn("px-3 py-2 text-xs font-medium", mode === v ? "bg-ink-900 text-canvas" : "text-ink-600")}>
+                  className={cn("px-3 py-2 text-xs font-medium", mode === v ? "bg-ink-900 text-canvas" : "text-content-secondary")}>
                   {label}
                 </button>
               ))}

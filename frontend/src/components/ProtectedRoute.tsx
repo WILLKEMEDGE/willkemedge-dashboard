@@ -12,7 +12,7 @@ export default function ProtectedRoute({ children }: Props) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-slate-500">
+      <div className="flex min-h-screen items-center justify-center text-content-muted">
         Loading…
       </div>
     );

@@ -58,7 +58,7 @@ function CreditHistory({ credit }: { credit: TenantCredit }) {
   return (
     <div className="space-y-3 bg-surface-sunk px-5 py-4 text-sm">
       <p className="text-ink-900">&ldquo;{credit.description}&rdquo;</p>
-      <dl className="grid gap-x-6 gap-y-1 text-xs text-ink-600 sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-1 text-xs text-content-secondary sm:grid-cols-2">
         {credit.corrects && <div><dt className="inline text-ink-500">Corrects: </dt><dd className="inline">{credit.corrects}</dd></div>}
         {credit.expense_category_name && <div><dt className="inline text-ink-500">Cost: </dt><dd className="inline">{credit.expense_category_name}</dd></div>}
         {Number(credit.vat_amount) > 0 && (

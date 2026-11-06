@@ -69,12 +69,15 @@ const CHART_COLORS = [
 ];
 const GRID_STROKE = "rgba(128,132,150,0.15)";
 const AXIS_TICK = { fill: "rgb(140,144,158)", fontSize: 11 };
+// Theme variables, so the tooltip follows dark mode with the rest of the page.
 const TOOLTIP_STYLE = {
-  background: "rgba(255,255,255,0.95)",
-  border: "1px solid rgba(0,0,0,0.06)",
-  borderRadius: 12,
+  background: "rgb(var(--surface))",
+  border: "1px solid rgb(var(--border))",
+  borderRadius: 8,
+  boxShadow: "var(--shadow-md)",
+  color: "rgb(var(--text-primary))",
   fontSize: 12,
-  boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
+  padding: "8px 12px",
 };
 
 const now = new Date();
@@ -135,7 +138,7 @@ export default function ReportsPage() {
             className={cn(
               "whitespace-nowrap rounded-md px-4 py-2 text-xs font-medium transition-all",
               tab === t.key ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
-                           : "text-ink-600 hover:text-ink-900",
+                           : "text-content-secondary hover:text-ink-900",
             )}>
             {t.label}
           </button>
@@ -973,8 +976,8 @@ function ProfitLossTab() {
         : <ExportBar title={`P&L ${year}`} subtitle={scope} filename={`pnl-${year}`} cols={PNL_ANNUAL_COLS} rows={data.monthly ?? []} footer={annualFooter} />)}
       filters={<FilterBar>
         <div className="glass flex overflow-hidden rounded-md">
-          <button onClick={() => setMode("monthly")} className={cn("px-3 py-2 text-xs font-medium", mode === "monthly" ? "bg-ink-900 text-canvas" : "text-ink-600")}>Monthly</button>
-          <button onClick={() => setMode("annual")} className={cn("px-3 py-2 text-xs font-medium", mode === "annual" ? "bg-ink-900 text-canvas" : "text-ink-600")}>Annual</button>
+          <button onClick={() => setMode("monthly")} className={cn("px-3 py-2 text-xs font-medium", mode === "monthly" ? "bg-ink-900 text-canvas" : "text-content-secondary")}>Monthly</button>
+          <button onClick={() => setMode("annual")} className={cn("px-3 py-2 text-xs font-medium", mode === "annual" ? "bg-ink-900 text-canvas" : "text-content-secondary")}>Annual</button>
         </div>
         {mode === "monthly"
           ? <MonthYearPicker month={month} year={year} onMonth={setMonth} onYear={setYear} />

@@ -20,7 +20,7 @@ export default function AuthShell({ children, title, subtitle }: Props) {
           </div>
           <div>
             <p className="font-display text-sm font-semibold text-ink-900">Wilkem Ventures</p>
-            <p className="text-[10px] uppercase tracking-[0.14em] text-ink-500">Property Suite</p>
+            <p className="text-[11px] uppercase tracking-[0.14em] text-ink-500">Property Suite</p>
           </div>
         </div>
 

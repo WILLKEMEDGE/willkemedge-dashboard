@@ -101,7 +101,7 @@ function SmartInsertDropdown({ onInsert }: { onInsert: (value: string) => void }
         <div className="absolute left-0 top-[calc(100%+6px)] z-30 w-72 rounded-xl border border-ink-200 bg-white shadow-float dark:bg-ink-900 dark:border-ink-700">
           <div className="border-b border-ink-100 px-3 py-2.5 dark:border-ink-700">
             <p className="text-xs font-semibold text-ink-700 dark:text-ink-300">Auto-fill fields</p>
-            <p className="text-[10px] text-ink-500 mt-0.5">Click to insert into your message</p>
+            <p className="text-[11px] text-ink-500 mt-0.5">Click to insert into your message</p>
           </div>
           <ul className="max-h-72 overflow-y-auto py-1">
             {SMART_INSERTS.map((item) => (
@@ -109,13 +109,13 @@ function SmartInsertDropdown({ onInsert }: { onInsert: (value: string) => void }
                 <button
                   type="button"
                   onClick={() => { onInsert(item.value); setOpen(false); }}
-                  className="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-sage-50 dark:hover:bg-ink-800 transition-colors"
+                  className="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-sage-50 dark:hover:bg-hover transition-colors"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-ink-900 dark:text-white">{item.label}</p>
-                    <p className="text-[10px] text-ink-500 mt-0.5">{item.example}</p>
+                    <p className="text-[11px] text-ink-500 mt-0.5">{item.example}</p>
                   </div>
-                  <code className="shrink-0 rounded bg-ink-100 px-1.5 py-0.5 text-[10px] font-mono text-ink-600 dark:bg-ink-700 dark:text-ink-300">
+                  <code className="shrink-0 rounded bg-ink-100 px-1.5 py-0.5 text-[11px] font-mono text-content-secondary dark:bg-ink-700 dark:text-ink-300">
                     {item.value}
                   </code>
                 </button>
@@ -282,7 +282,7 @@ export default function NotificationsPage() {
                   <p className={cn("mt-1 text-[11px]", active ? "text-canvas/70" : "text-ink-500")}>
                     {t.description}
                   </p>
-                  <p className={cn("mt-2 text-[10px] uppercase tracking-[0.14em]", active ? "text-canvas/50" : "text-ink-400")}>
+                  <p className={cn("mt-2 text-[11px] uppercase tracking-[0.14em]", active ? "text-canvas/50" : "text-ink-400")}>
                     {t.channel === "both" ? "SMS + Email" : t.channel.toUpperCase()}
                   </p>
                 </button>
@@ -443,7 +443,7 @@ export default function NotificationsPage() {
             className={cn(inputCls, "resize-y leading-relaxed")}
           />
           {body && (
-            <div className="mt-2 rounded-md border border-sage-200 bg-sage-50 px-3 py-2 text-xs text-sage-800 dark:border-sage-700 dark:bg-sage-900/20 dark:text-sage-300">
+            <div className="mt-2 rounded-md border border-teal-600/20 bg-info-soft px-3 py-2 text-xs text-teal-900 dark:text-teal-500">
               <p className="font-medium mb-1">Preview (with example values):</p>
               <p className="whitespace-pre-wrap text-[11px]">
                 {body

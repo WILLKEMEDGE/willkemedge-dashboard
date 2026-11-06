@@ -102,7 +102,7 @@ export function KycPanel({ tenant }: { tenant: TenantDetail }) {
       </div>
 
       {/* KRA PIN */}
-      <div className="mb-3 flex justify-between gap-2 rounded-md bg-ink-50 px-3 py-2 text-sm dark:bg-ink-800">
+      <div className="mb-3 flex justify-between gap-2 rounded-md bg-surface-sunk px-3 py-2 text-sm">
         <span className="text-ink-500">KRA PIN</span>
         <span className="font-mono font-medium text-ink-900 dark:text-white">{tenant.kra_pin || "—"}</span>
       </div>
@@ -110,8 +110,8 @@ export function KycPanel({ tenant }: { tenant: TenantDetail }) {
       {/* Missing items / reviewer notes */}
       {missingItems.length > 0 ? (
         <div className="mb-3 rounded-md bg-ochre-500/10 p-3 text-sm text-ink-700">
-          <p className="font-medium text-ochre-700">Still needed before verification:</p>
-          <ul className="mt-1 list-inside list-disc text-ink-600">
+          <p className="font-medium text-teal-900 dark:text-teal-500">Still needed before verification:</p>
+          <ul className="mt-1 list-inside list-disc text-content-secondary">
             {missingItems.map((m) => <li key={m}>{m}</li>)}
           </ul>
         </div>
@@ -132,7 +132,7 @@ export function KycPanel({ tenant }: { tenant: TenantDetail }) {
       {kycDocs.length > 0 && (
         <ul className="mb-3 space-y-1.5">
           {kycDocs.map((d) => (
-            <li key={d.id} className="flex items-center justify-between gap-2 rounded-md bg-ink-50 px-3 py-1.5 text-xs dark:bg-ink-800">
+            <li key={d.id} className="flex items-center justify-between gap-2 rounded-md bg-surface-sunk px-3 py-1.5 text-xs">
               <span className="flex items-center gap-1.5 text-ink-700 dark:text-ink-200">
                 <FileText className="h-3.5 w-3.5 text-ink-400" />
                 {d.doc_type_display}
@@ -324,7 +324,7 @@ export function RemindModal({ tenant, onClose }: { tenant: TenantListItem; onClo
       title="Send rent reminder"
     >
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-3 rounded-md bg-ink-50 px-3 py-2.5 text-sm dark:bg-ink-800">
+        <div className="flex items-center justify-between gap-3 rounded-md bg-surface-sunk px-3 py-2.5 text-sm">
           <div className="min-w-0">
             <p className="truncate font-medium text-ink-900 dark:text-white">{tenant.full_name}</p>
             <p className="flex items-center gap-1 text-[11px] text-ink-500">
@@ -488,7 +488,7 @@ export function EmailStatementsModal({
       }
     >
       <div className="space-y-3">
-        <p className="text-sm text-ink-600 dark:text-ink-300">
+        <p className="text-sm text-content-secondary">
           {scopeLabel ? `${scopeLabel} — each` : "Each"} tenant gets their current rent
           statement as a PDF attachment, showing the balance as at today.
         </p>

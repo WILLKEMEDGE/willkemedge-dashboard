@@ -170,7 +170,7 @@ export default function ExpensesPage() {
               "whitespace-nowrap rounded-md px-4 py-2 text-xs font-medium transition-all",
               mainTab === t.key
                 ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
-                : "text-ink-600 hover:text-ink-900",
+                : "text-content-secondary hover:text-ink-900",
             )}
           >
             {t.label}

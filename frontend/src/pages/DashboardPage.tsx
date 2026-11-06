@@ -51,13 +51,15 @@ const OCCUPANCY_COLORS = {
   Arrears: "rgb(234,88,12)",   // orange (attention)
   Vacant: "rgb(203,213,225)",  // neutral-300
 } as const;
+// Theme variables, so the tooltip follows dark mode with the rest of the page.
 const TOOLTIP_STYLE = {
-  background: "rgb(255,255,255)",
-  border: "1px solid rgb(226,232,240)",
-  borderRadius: 14,
-  boxShadow: "0 14px 34px -10px rgba(15,23,42,0.14)",
-  fontSize: 13,
-  padding: "10px 14px",
+  background: "rgb(var(--surface))",
+  border: "1px solid rgb(var(--border))",
+  borderRadius: 8,
+  boxShadow: "var(--shadow-md)",
+  color: "rgb(var(--text-primary))",
+  fontSize: 12,
+  padding: "8px 12px",
 } as const;
 
 function KES(n: number) {
@@ -220,7 +222,7 @@ export default function DashboardPage() {
                 <p className="text-2xl font-bold tabular-nums tracking-tight text-content">
                   {occTotal.toLocaleString()}
                 </p>
-                <p className="mt-0.5 text-[10px] uppercase tracking-wider text-content-muted">
+                <p className="mt-0.5 text-[11px] uppercase tracking-wider text-content-muted">
                   {occTotal === 1 ? "unit" : "units"}
                 </p>
               </div>

@@ -47,7 +47,7 @@ function Node({ node, depth, ...props }: NodeProps) {
   if (node.kind === "group") return <GroupRow node={node} depth={depth} {...props} />;
   return (
     <li className="pt-2 first:pt-0.5">
-      <p className="px-2.5 pb-1 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white/35">
+      <p className="px-2.5 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/35">
         {node.label}
       </p>
       <ul className="flex flex-col gap-0.5" aria-label={node.label}>

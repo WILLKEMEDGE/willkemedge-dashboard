@@ -222,7 +222,7 @@ export function MonthYearPicker({ month, year, onMonth, onYear }: {
   return (
     <div className="flex items-center gap-1">
       <button type="button" aria-label="Previous month" onClick={() => step(-1)}
-        className="glass rounded-md px-2 py-2 text-sm text-ink-600 hover:text-ink-900">‹</button>
+        className="glass rounded-md px-2 py-2 text-sm text-content-secondary hover:text-ink-900">‹</button>
       <select aria-label="Month" value={month} onChange={(e) => onMonth(Number(e.target.value))} className={selectCls}>
         {Array.from({ length: 12 }, (_, i) => (
           <option key={i + 1} value={i + 1}>{monthName(i + 1, "short")}</option>
@@ -230,7 +230,7 @@ export function MonthYearPicker({ month, year, onMonth, onYear }: {
       </select>
       <YearPicker year={year} onYear={onYear} />
       <button type="button" aria-label="Next month" onClick={() => step(1)}
-        className="glass rounded-md px-2 py-2 text-sm text-ink-600 hover:text-ink-900">›</button>
+        className="glass rounded-md px-2 py-2 text-sm text-content-secondary hover:text-ink-900">›</button>
     </div>
   );
 }

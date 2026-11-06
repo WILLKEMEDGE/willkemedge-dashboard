@@ -12,7 +12,7 @@ export default function NotFoundPage() {
       <h1 className="font-display text-3xl font-semibold text-ink-900">
         That page isn't here.
       </h1>
-      <p className="max-w-md text-sm text-ink-600">
+      <p className="max-w-md text-sm text-content-secondary">
         The link may be stale, or the page may have moved. From the dashboard
         you can find buildings, tenants, payments, and reports.
       </p>

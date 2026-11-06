@@ -49,7 +49,7 @@ function useLoginAudit() {
 }
 
 const inputCls =
-  "w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
+  "w-full rounded-md bg-surface-raised hairline px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40";
 
 /** First human-readable message out of a DRF error body.
  *
@@ -178,11 +178,11 @@ export default function SettingsPage() {
 
         {/* Inline edit form */}
         {editing && (
-          <div className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4">
-            <p className="mb-4 text-sm font-semibold text-gray-800">Edit profile information</p>
+          <div className="mt-6 rounded-xl border border-border bg-surface-sunk p-4">
+            <p className="mb-4 text-sm font-semibold text-content">Edit profile information</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-gray-500">First name</label>
+                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-content-muted">First name</label>
                 <input
                   className={inputCls}
                   value={profileForm.first_name}
@@ -191,7 +191,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-gray-500">Last name</label>
+                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-content-muted">Last name</label>
                 <input
                   className={inputCls}
                   value={profileForm.last_name}
@@ -200,7 +200,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-gray-500">Email address</label>
+                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-content-muted">Email address</label>
                 <input
                   type="email"
                   className={inputCls}
@@ -210,7 +210,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-gray-500">Phone number</label>
+                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-content-muted">Phone number</label>
                 <input
                   className={inputCls}
                   value={profileForm.phone}
@@ -222,14 +222,14 @@ export default function SettingsPage() {
             <div className="mt-4 flex justify-end gap-2">
               <button
                 onClick={() => setEditing(false)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-content hover:bg-hover0 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => saveProfile.mutate(profileForm)}
                 disabled={saveProfile.isPending}
-                className="flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-60 transition-colors"
+                className="flex items-center gap-2 rounded-lg bg-navy-800 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-60 transition-colors"
               >
                 <Save className="h-4 w-4" />
                 {saveProfile.isPending ? "Saving…" : "Save changes"}
@@ -288,7 +288,7 @@ export default function SettingsPage() {
                 { key: "confirm_password", label: "Confirm new password" },
               ].map(({ key, label }) => (
                 <div key={key}>
-                  <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-gray-500">{label}</label>
+                  <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-content-muted">{label}</label>
                   <input
                     type="password"
                     className={inputCls}
@@ -300,13 +300,13 @@ export default function SettingsPage() {
               ))}
               <div className="flex justify-end gap-2 pt-1">
                 <button onClick={() => { setPwEditing(false); setPwForm({ current_password: "", new_password: "", confirm_password: "" }); }}
-                  className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                  className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-content hover:bg-hover transition-colors">
                   Cancel
                 </button>
                 <button
                   onClick={handlePwSave}
                   disabled={pwSaving}
-                  className="flex items-center gap-2 rounded-lg bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-60 transition-colors"
+                  className="flex items-center gap-2 rounded-lg bg-navy-800 px-3 py-2 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-60 transition-colors"
                 >
                   <Save className="h-4 w-4" />
                   {pwSaving ? "Saving…" : "Update password"}
@@ -341,12 +341,12 @@ export default function SettingsPage() {
         <p className="mb-4 text-sm text-ink-500">
           Choose which sections appear in your sidebar and mobile menu. Dashboard and Settings are always shown.
         </p>
-        <ul className="divide-y divide-gray-200/70">
+        <ul className="divide-y divide-border">
           {togglableItems.map(({ key, label, icon: Icon, description }) => {
             const checked = prefs[key];
             return (
               <li key={key} className="flex items-center gap-4 py-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/60 text-ink-700 ring-1 ring-gray-200/70">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-surface-sunk text-ink-700 ring-1 ring-border">
                   <Icon className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1">

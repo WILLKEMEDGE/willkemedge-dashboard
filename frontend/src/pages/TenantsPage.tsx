@@ -577,7 +577,7 @@ export default function TenantsPage() {
                   {tenants.map((t) => (
                     <TR
                       key={t.id}
-                      className="cursor-pointer hover:bg-ink-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-500/40 dark:hover:bg-ink-800/30"
+                      className="cursor-pointer hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-500/40"
                       role="button"
                       tabIndex={0}
                       aria-label={`View ${t.full_name}`}

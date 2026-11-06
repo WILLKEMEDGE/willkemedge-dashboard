@@ -20,7 +20,7 @@ export function Switch({ checked, onChange, label, disabled, id }: SwitchProps) 
       onClick={() => onChange(!checked)}
       className={cn(
         "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:ring-offset-2",
-        checked ? "bg-sage-600" : "bg-gray-300",
+        checked ? "bg-sage-600" : "bg-border-strong",
         disabled && "cursor-not-allowed opacity-50"
       )}
     >

@@ -164,7 +164,7 @@ export default function GlobalSearch() {
             onKeyDown={onKeyDown}
             className="w-full bg-transparent text-sm text-content placeholder:text-content-muted focus:outline-none"
           />
-          <kbd className="hidden rounded bg-surface-sunk px-1.5 py-0.5 text-[10px] text-content-muted md:inline">
+          <kbd className="hidden rounded bg-surface-sunk px-1.5 py-0.5 text-[11px] text-content-muted md:inline">
             ⌘K
           </kbd>
         </div>
@@ -203,7 +203,7 @@ export default function GlobalSearch() {
                   <p className="truncate text-xs font-medium text-content">{r.title}</p>
                   <p className="truncate text-[11px] text-content-muted">{r.subtitle}</p>
                 </div>
-                <span className="text-[10px] uppercase tracking-wider text-content-muted">
+                <span className="text-[11px] uppercase tracking-wider text-content-muted">
                   {r.kind}
                 </span>
               </button>

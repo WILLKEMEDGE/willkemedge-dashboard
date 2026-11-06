@@ -129,7 +129,7 @@ export default function Sidebar() {
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-white">{handle || "User"}</p>
-              <p className="text-[10px] uppercase tracking-[0.14em] text-white/45">Admin</p>
+              <p className="text-[11px] uppercase tracking-[0.14em] text-white/45">Admin</p>
             </div>
           )}
 
@@ -279,7 +279,7 @@ function Flyout({
       style={style}
       className="sidebar-shell fixed z-50 flex w-60 flex-col overflow-y-auto rounded-xl border-0 p-2 shadow-float ring-1 ring-white/10 animate-fade-up"
     >
-      <p className="px-2.5 pb-2 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white/40">{node.label}</p>
+      <p className="px-2.5 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/40">{node.label}</p>
       {children}
     </nav>,
     document.body

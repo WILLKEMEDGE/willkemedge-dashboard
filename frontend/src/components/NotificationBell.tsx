@@ -23,7 +23,7 @@ const TONE_MAP: Record<AlertType, string> = {
   partial:        "text-ochre-600 bg-ochre-500/10",
   move_out:       "text-peri-600 bg-peri-500/10",
   expiring_lease: "text-ochre-600 bg-ochre-500/10",
-  maintenance:    "text-ink-600 bg-ink-100",
+  maintenance:    "text-content-secondary bg-ink-100",
 };
 
 const PRIORITY_ORDER: AlertType[] = ["overdue", "move_out", "expiring_lease", "partial", "maintenance"];
@@ -63,7 +63,7 @@ export default function NotificationBell() {
       >
         <Bell className="h-4 w-4 text-ink-700 dark:text-white/80" />
         {count > 0 && (
-          <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-coral-500 text-[9px] font-bold text-white shadow animate-pulse">
+          <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-coral-500 text-[11px] font-bold text-white shadow animate-pulse">
             {count > 9 ? "9+" : count}
           </span>
         )}
@@ -81,7 +81,7 @@ export default function NotificationBell() {
             </div>
             <div className="flex items-center gap-2">
               {count > 0 && (
-                <span className="rounded-full bg-coral-500/15 px-2 py-0.5 text-[10px] font-semibold text-coral-600">
+                <span className="rounded-full bg-coral-500/15 px-2 py-0.5 text-[11px] font-semibold text-coral-600">
                   {count} active
                 </span>
               )}
@@ -110,13 +110,13 @@ export default function NotificationBell() {
               <ul className="divide-y divide-ink-100 dark:divide-ink-700">
                 {alerts.map((a, i) => {
                   const Icon = ICON_MAP[a.type] ?? AlertTriangle;
-                  const tone = TONE_MAP[a.type] ?? "text-ink-600 bg-ink-100";
+                  const tone = TONE_MAP[a.type] ?? "text-content-secondary bg-ink-100";
                   return (
-                    <li key={i} className="flex items-start gap-3 px-4 py-3 hover:bg-ink-50 dark:hover:bg-ink-800 transition-colors">
+                    <li key={i} className="flex items-start gap-3 px-4 py-3 hover:bg-hover transition-colors">
                       <span className={cn("mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full", tone)}>
                         <Icon className="h-3.5 w-3.5" />
                       </span>
-                      <p className="text-[13px] leading-snug text-ink-800 dark:text-ink-200">
+                      <p className="text-[13px] leading-snug text-content">
                         {a.message}
                       </p>
                     </li>
@@ -139,7 +139,7 @@ export default function NotificationBell() {
               <Link
                 to="/tenants"
                 onClick={() => setOpen(false)}
-                className="text-xs font-medium text-coral-600 hover:text-coral-700"
+                className="text-xs font-medium text-coral-600 hover:text-orange-900"
               >
                 Manage tenants →
               </Link>

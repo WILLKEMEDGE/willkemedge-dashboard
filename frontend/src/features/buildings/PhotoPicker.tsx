@@ -65,7 +65,7 @@ export function PhotoPicker({
           </span>
         </div>
         {isPlaceholder && (
-          <span className="absolute left-2 top-2 rounded bg-black/55 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white">
+          <span className="absolute left-2 top-2 rounded bg-black/55 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-white">
             Placeholder
           </span>
         )}

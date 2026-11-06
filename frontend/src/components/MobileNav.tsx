@@ -59,7 +59,7 @@ export default function MobileNav() {
               to={to}
               className={({ isActive }) =>
                 cn(
-                  "flex min-w-[56px] flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-[10px] font-medium transition-all",
+                  "flex min-w-[56px] flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-[11px] font-medium transition-all",
                   isActive ? "text-ink-900" : "text-ink-500"
                 )
               }
@@ -85,7 +85,7 @@ export default function MobileNav() {
             type="button"
             onClick={() => setOpen(true)}
             className={cn(
-              "flex min-w-[56px] flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-[10px] font-medium transition-all",
+              "flex min-w-[56px] flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-[11px] font-medium transition-all",
               menuActive ? "text-ink-900" : "text-ink-500"
             )}
             aria-label="Menu"
@@ -130,7 +130,7 @@ export default function MobileNav() {
           className="flex shrink-0 items-center justify-between px-5 pb-2"
           style={{ paddingTop: "max(env(safe-area-inset-top), 1rem)" }}
         >
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/45">Menu</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">Menu</p>
           <button
             ref={closeButton}
             type="button"

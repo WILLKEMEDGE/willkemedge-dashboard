@@ -225,7 +225,7 @@ function MaintenanceModal({
               className={inputCls}
               placeholder="0"
             />
-            <p className="mt-1 text-[10px] text-ink-500">Will auto-sync to Expenses tab</p>
+            <p className="mt-1 text-[11px] text-ink-500">Will auto-sync to Expenses tab</p>
           </div>
           <DatePicker
             label="Reported date *"
@@ -261,10 +261,10 @@ function MaintenanceModal({
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium text-ink-900 dark:text-white">{r.description as string}</p>
                   <span className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium tracking-wide",
+                    "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium tracking-wide",
                     r.status === "done" ? "bg-sage-500/12 text-sage-700" :
                     r.status === "in_progress" ? "bg-peri-500/12 text-peri-600" :
-                    "bg-ochre-500/12 text-ochre-700"
+                    "bg-ochre-500/12 text-teal-900 dark:text-teal-500"
                   )}>
                     {String(r.status).replace("_", " ")}
                   </span>
@@ -377,15 +377,15 @@ function BuildingCard({ building }: { building: Building & { units?: Unit[] } })
         <div className="px-5 pt-4">
           <dl className="grid grid-cols-3 gap-2">
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-content-muted">Let</dt>
+              <dt className="text-[11px] uppercase tracking-wider text-content-muted">Let</dt>
               <dd className="font-display text-xl font-semibold tabular-nums text-success">{occupied}</dd>
             </div>
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-content-muted">Vacant</dt>
+              <dt className="text-[11px] uppercase tracking-wider text-content-muted">Vacant</dt>
               <dd className="font-display text-xl font-semibold tabular-nums text-content">{vacant}</dd>
             </div>
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-content-muted">Units</dt>
+              <dt className="text-[11px] uppercase tracking-wider text-content-muted">Units</dt>
               <dd className="font-display text-xl font-semibold tabular-nums text-content">{total}</dd>
             </div>
           </dl>
