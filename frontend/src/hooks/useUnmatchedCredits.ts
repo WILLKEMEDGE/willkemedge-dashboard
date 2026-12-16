@@ -68,11 +68,32 @@ export function useAssignCredit() {
       });
       return data;
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["unmatched-credits"] });
-      qc.invalidateQueries({ queryKey: ["payments"] });
-      qc.invalidateQueries({ queryKey: ["tenants"] });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
+    onSuccess: () => invalidateMoney(qc),
+  });
+}
+
+export interface CreditSplitPart {
+  tenant: number;
+  amount: string;
+}
+
+function invalidateMoney(qc: ReturnType<typeof useQueryClient>) {
+  qc.invalidateQueries({ queryKey: ["unmatched-credits"] });
+  qc.invalidateQueries({ queryKey: ["payments"] });
+  qc.invalidateQueries({ queryKey: ["tenants"] });
+  qc.invalidateQueries({ queryKey: ["dashboard"] });
+}
+
+/** Share one unmatched credit across several tenancies — e.g. one company's
+ *  cheque for two lettings. The parts must add up to the credit exactly; the
+ *  server books each one oldest arrears first. */
+export function useAssignCreditSplit() {
+  const qc = useQueryClient();
+  return useMutation<AssignCreditResult, Error, { id: number; parts: CreditSplitPart[] }>({
+    mutationFn: async ({ id, parts }) => {
+      const { data } = await api.post(`/unmatched-credits/${id}/assign-split/`, { parts });
+      return data;
     },
+    onSuccess: () => invalidateMoney(qc),
   });
 }

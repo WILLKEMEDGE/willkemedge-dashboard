@@ -1,4 +1,4 @@
-import { Scale } from "lucide-react";
+import { Scale, Split } from "lucide-react";
 import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -8,6 +8,7 @@ import {
   Card,
   EmptyState,
   ErrorState,
+  Modal,
   PageHeader,
   Skeleton,
   Table,
@@ -17,12 +18,15 @@ import {
   THead,
   TR,
 } from "@/components/ui";
+import { SplitParts } from "@/features/payments/SplitParts";
+import { allocate, newRow, type SplitRow } from "@/features/payments/splitMath";
 import { TenantPicker } from "@/features/payments/TenantPicker";
 import { toChoices, type TenantChoice } from "@/features/payments/tenantChoices";
 import { useAuth } from "@/hooks/useAuth";
 import { useTenants } from "@/hooks/useTenants";
 import {
   useAssignCredit,
+  useAssignCreditSplit,
   useCreditSplit,
   useUnmatchedCredits,
   type UnmatchedCredit,
@@ -81,6 +85,104 @@ function SplitFields({
   );
 }
 
+/**
+ * One credit shared across several tenancies: a company paying two lettings
+ * with one cheque. Each part clears that tenancy's oldest unpaid months first,
+ * exactly as a single assign does, so there are no months to choose. It saves
+ * only when the parts add up to the credit and no tenancy appears twice.
+ */
+function SplitDialog({
+  credit,
+  tenants,
+  initialTenant,
+  onDone,
+}: {
+  credit: UnmatchedCredit;
+  tenants: TenantChoice[];
+  initialTenant: number | null;
+  onDone: () => void;
+}) {
+  const now = new Date();
+  const period = { month: now.getMonth() + 1, year: now.getFullYear() };
+  const [rows, setRows] = useState<SplitRow[]>(() => [
+    { ...newRow(period.month, period.year), tenant: initialTenant },
+    newRow(period.month, period.year),
+  ]);
+  const splitAssign = useAssignCreditSplit();
+
+  const allocation = allocate(credit.amount, rows);
+  const chosen = rows.map((r) => r.tenant).filter((t): t is number => t !== null);
+  const problems = [
+    ...allocation.problems,
+    ...(new Set(chosen).size !== chosen.length ? ["Each tenancy can appear only once."] : []),
+  ];
+
+  const submit = () =>
+    splitAssign.mutate(
+      {
+        id: credit.id,
+        parts: rows.map((r) => ({ tenant: r.tenant as number, amount: r.amount.replace(/,/g, "").trim() })),
+      },
+      {
+        onSuccess: (res) => {
+          toast.success(res.detail);
+          onDone();
+        },
+        onError: (err) => toast.error(getErrorMessage(err)),
+      },
+    );
+
+  return (
+    <Modal
+      open
+      onClose={onDone}
+      size="xl"
+      eyebrow="Reconciliation"
+      title={`Split ${formatKes(credit.amount)} across units`}
+      closeOnBackdrop={false}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onDone} disabled={splitAssign.isPending}>
+            Cancel
+          </Button>
+          <Button
+            onClick={submit}
+            loading={splitAssign.isPending}
+            disabled={splitAssign.isPending || problems.length > 0}
+          >
+            Record split
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+      <div className="text-sm">
+        <p className="text-ink-900">
+          <span className="font-medium">{credit.transaction_id}</span>
+          {credit.narration && <span className="text-ink-500"> · {credit.narration}</span>}
+        </p>
+        <p className="mt-1 text-xs text-ink-500">
+          For one payment that covers several lettings. Each part is booked as rent and clears that
+          tenancy&apos;s oldest unpaid months first. For a deposit, use the single Assign.
+        </p>
+      </div>
+      <SplitParts
+        rows={rows}
+        onChange={setRows}
+        choices={tenants}
+        allocation={allocation}
+        defaultPeriod={period}
+        disabled={splitAssign.isPending}
+        showPeriod={false}
+      />
+      {problems.length > 0 && (
+        <p className="text-xs text-status-unpaid" aria-live="polite">{problems[0]}</p>
+      )}
+      </div>
+    </Modal>
+  );
+}
+
 function CreditRow({
   credit,
   tenants,
@@ -91,6 +193,7 @@ function CreditRow({
   const [tenantId, setTenantId] = useState<number | null>(null);
   // null = not touched since the tenant was picked: show the server default.
   const [deposit, setDeposit] = useState<string | null>(null);
+  const [splitting, setSplitting] = useState(false);
   const assign = useAssignCredit();
   const split = useCreditSplit(credit.id, tenantId);
   const depositValue = deposit ?? (split.data ? String(Number(split.data.deposit_amount)) : "0");
@@ -160,12 +263,25 @@ function CreditRow({
           />
           <Button
             onClick={handleAssign}
-            disabled={assign.isPending || tenantId === null || split.isLoading || !splitValid}
+            disabled={
+              splitting || assign.isPending || tenantId === null || split.isLoading || !splitValid
+            }
           >
             {assign.isPending ? "Assigning…" : "Assign"}
           </Button>
         </div>
-        {tenantId !== null && (
+        {!splitting && (
+          <button
+            type="button"
+            onClick={() => setSplitting(true)}
+            disabled={assign.isPending}
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-sage-700 hover:text-ink-900 disabled:opacity-40 dark:text-sage-400"
+          >
+            <Split className="h-3 w-3" />
+            Split across units
+          </button>
+        )}
+        {tenantId !== null && !splitting && (
           <SplitFields
             credit={credit}
             deposit={depositValue}
@@ -177,6 +293,14 @@ function CreditRow({
         </>
         )}
       </TD>
+        {splitting && canAssign && (
+          <SplitDialog
+            credit={credit}
+            tenants={tenants}
+            initialTenant={tenantId}
+            onDone={() => setSplitting(false)}
+          />
+        )}
     </TR>
   );
 }
