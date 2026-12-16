@@ -815,6 +815,128 @@ def assign_unmatched_credit(*, event_id: int, tenant, actor=None, deposit_amount
     return event, payments
 
 
+class CreditLinkError(Exception):
+    """The payments named can't stand for this bank credit."""
+
+
+@transaction.atomic
+def link_credit_to_payments(*, event_id: int, payment_ids, actor=None, reason: str = ""):
+    """Mark an UNMATCHED bank credit as recorded by payments already on the books.
+
+    For a credit whose money was entered by hand instead of assigned from the
+    queue. The usual case is a cheque that pays several tenancies: the queue can
+    only assign to one tenant, so the office records it with Split payment. The
+    bank's copy then sits in Reconciliation forever. Assigning it from there
+    would book the money a second time, and nothing else clears it.
+
+    Nothing is booked, voided or re-posted. The payments' amounts, periods and
+    ledger entries stay as they are. Only two things change:
+      * a payment with no reference takes the bank's transaction id;
+      * payments spread over several tenancies that aren't already one split
+        are grouped into one, as ``record_split_payment`` would have done.
+    This lets a later void see the credit whole and send it back to the queue.
+
+    The payments must be live, must add up to the credit exactly, and must be
+    every live row of the credit (``live_credit_rows``). That last check runs
+    after the changes; if it fails, the whole transaction rolls back.
+
+    Returns (event, payments). Raises CreditAlreadyResolved or CreditLinkError.
+    """
+    import uuid
+
+    from apps.accounts import audit
+
+    from .models import CoopIpnEvent, CoopIpnStatus
+
+    event = CoopIpnEvent.objects.select_for_update().get(pk=event_id)
+    if event.status != CoopIpnStatus.UNMATCHED:
+        raise CreditAlreadyResolved(
+            f"Event is not unmatched (status: {event.get_status_display()})."
+        )
+    txn = event.transaction_id
+
+    ids = list(dict.fromkeys(int(i) for i in payment_ids))
+    if not ids:
+        raise CreditLinkError("Name at least one payment.")
+    rows = list(
+        Payment.objects.select_for_update().filter(pk__in=ids).order_by("pk")
+    )
+    missing = set(ids) - {p.pk for p in rows}
+    if missing:
+        raise CreditLinkError(f"No payment with id {', '.join(map(str, sorted(missing)))}.")
+    voided = [p.pk for p in rows if p.voided_at]
+    if voided:
+        raise CreditLinkError(f"Payment(s) {voided} are voided.")
+    foreign = [p.pk for p in rows if p.reference and p.reference != txn]
+    if foreign:
+        raise CreditLinkError(
+            f"Payment(s) {foreign} carry another reference, so they record different money."
+        )
+    claimed = CoopIpnEvent.objects.filter(payment_id__in=ids).exclude(pk=event.pk)
+    if claimed.exists():
+        raise CreditLinkError(
+            f"Payment(s) already stand for bank credit {claimed.first().transaction_id}."
+        )
+    total = sum((p.amount for p in rows), ZERO)
+    if total != event.amount:
+        raise CreditLinkError(
+            f"The payments add up to KES {total:,.2f}, but the bank credit is "
+            f"KES {event.amount:,.2f}."
+        )
+
+    groups = {p.split_group for p in rows}
+    regroup = len({p.tenant_id for p in rows}) > 1 and (len(groups) > 1 or "" in groups)
+    if regroup and groups - {""}:
+        raise CreditLinkError(
+            "Some of these payments already belong to another split; they can't be regrouped."
+        )
+    group = uuid.uuid4().hex if regroup else ""
+    for index, payment in enumerate(rows, start=1):
+        fields = []
+        if not payment.reference:
+            payment.reference = txn
+            fields.append("reference")
+        if regroup:
+            payment.split_group = group
+            payment.split_index = index
+            payment.split_count = len(rows)
+            payment.split_total = total
+            fields += ["split_group", "split_index", "split_count", "split_total"]
+        if fields:
+            payment.save(update_fields=fields)
+
+    primary = min(rows, key=lambda p: (p.split_index or 0, p.pk))
+    if {p.pk for p in live_credit_rows(primary)} != set(ids):
+        raise CreditLinkError(
+            "These payments aren't the whole of one credit: other live payments share "
+            "their reference or split. Name all of them."
+        )
+
+    labels = ", ".join(f"#{p.pk}" for p in rows)
+    event.status = CoopIpnStatus.RECORDED
+    event.payment = primary
+    event.detail = f"Already recorded as payment(s) {labels}; linked by {actor or 'system'}"[:255]
+    event.save(update_fields=["status", "payment", "detail"])
+
+    audit.record(
+        actor=actor,
+        action="credit.link",
+        object_type="coop_ipn_event",
+        object_id=event.pk,
+        summary=(
+            f"Linked KES {event.amount} ({txn}) to payment(s) already recorded "
+            f"{labels} — {reason or 'no reason given'}"
+        ),
+        old_values={"status": CoopIpnStatus.UNMATCHED},
+        new_values={
+            "status": CoopIpnStatus.RECORDED,
+            "payment_ids": [p.pk for p in rows],
+            "split_group": group or None,
+        },
+    )
+    return event, rows
+
+
 @transaction.atomic
 def void_payment(payment: Payment, *, actor=None, reason: str = "") -> Payment:
     """Unwind a payment without mutating or deleting it.
