@@ -24,6 +24,7 @@ export function SplitParts({
   allocation,
   defaultPeriod,
   disabled,
+  showPeriod = true,
 }: {
   rows: SplitRow[];
   onChange: (rows: SplitRow[]) => void;
@@ -31,6 +32,8 @@ export function SplitParts({
   allocation: Allocation;
   defaultPeriod: { month: number; year: number };
   disabled?: boolean;
+  /** Off where the server picks the months itself (oldest arrears first). */
+  showPeriod?: boolean;
 }) {
   const update = (key: string, patch: Partial<SplitRow>) =>
     onChange(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -39,14 +42,23 @@ export function SplitParts({
 
   const { totalCents, allocatedCents, remainingCents } = allocation;
   const balanced = totalCents > 0 && remainingCents === 0;
+  // Whole class strings, so Tailwind can see them.
+  const cols = showPeriod
+    ? "lg:grid-cols-[minmax(0,1fr)_9rem_5rem_6rem_2rem]"
+    : "lg:grid-cols-[minmax(0,1fr)_10rem_2rem]";
 
   return (
     <div className="space-y-3">
-      <div className="hidden grid-cols-[minmax(0,1fr)_9rem_5rem_6rem_2rem] gap-2 px-1 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500 lg:grid">
+      <div
+        className={cn(
+          "hidden gap-2 px-1 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500 lg:grid",
+          cols,
+        )}
+      >
         <span>Tenancy</span>
         <span>Amount (KES)</span>
-        <span>Month</span>
-        <span>Year</span>
+        {showPeriod && <span>Month</span>}
+        {showPeriod && <span>Year</span>}
         <span className="sr-only">Remove</span>
       </div>
 
@@ -54,7 +66,10 @@ export function SplitParts({
         {rows.map((r, i) => (
           <li
             key={r.key}
-            className="grid grid-cols-2 gap-2 rounded-md bg-surface-raised/40 p-2 lg:grid-cols-[minmax(0,1fr)_9rem_5rem_6rem_2rem] lg:items-center lg:bg-transparent lg:p-0"
+            className={cn(
+              "grid grid-cols-2 gap-2 rounded-md bg-surface-raised/40 p-2 lg:items-center lg:bg-transparent lg:p-0",
+              cols,
+            )}
           >
             <div className="col-span-2 lg:col-span-1">
               <TenantPicker
@@ -76,6 +91,8 @@ export function SplitParts({
                 disabled={disabled}
               />
             </div>
+            {showPeriod && (
+            <>
             <input
               type="number"
               min={1}
@@ -95,6 +112,8 @@ export function SplitParts({
               className={inputCls}
               disabled={disabled}
             />
+            </>
+            )}
             <button
               type="button"
               onClick={() => remove(r.key)}
