@@ -593,6 +593,15 @@ class AssignCreditSerializer(serializers.Serializer):
     )
 
 
+class SplitCreditPartSerializer(serializers.Serializer):
+    tenant = serializers.IntegerField(min_value=1)
+    amount = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("0.01"))
+
+
+class AssignSplitCreditSerializer(serializers.Serializer):
+    parts = SplitCreditPartSerializer(many=True, allow_empty=False)
+
+
 class UnmatchedCreditViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Manual reconciliation queue: Co-op credits that couldn't be auto-matched
@@ -646,6 +655,65 @@ class UnmatchedCreditViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(
             {
                 "detail": f"KES {event.amount} assigned to {tenant.full_name} — payment recorded.",
+                "payment_id": event.payment_id,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    @action(detail=True, methods=["post"], url_path="assign-split")
+    def assign_split(self, request, pk=None):
+        """POST .../assign-split/ — one bank credit shared across several tenancies.
+
+        Body: ``{"parts": [{"tenant": id, "amount": "…"}, …]}``. The parts must
+        add up to the credit exactly; each is booked oldest arrears first.
+        """
+        body = AssignSplitCreditSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        wanted = [p["tenant"] for p in body.validated_data["parts"]]
+        found = Tenant.objects.in_bulk(wanted)
+        missing = [t for t in wanted if t not in found]
+        if missing:
+            return Response(
+                {"detail": f"Tenant not found: {', '.join(map(str, missing))}."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        parts = [
+            {"tenant": found[p["tenant"]], "amount": p["amount"]}
+            for p in body.validated_data["parts"]
+        ]
+
+        from .services import CreditAlreadyResolved, assign_unmatched_credit_split
+        from .tasks import send_deposit_receipt
+
+        try:
+            event, payments = assign_unmatched_credit_split(
+                event_id=pk, parts=parts, actor=request.user,
+            )
+        except CoopIpnEvent.DoesNotExist:
+            return Response({"detail": "Event not found."}, status=status.HTTP_404_NOT_FOUND)
+        except CreditAlreadyResolved as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
+        except ValueError as exc:
+            return Response({"parts": [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
+
+        # One receipt per tenancy, for its own part, off the atomic block.
+        for part in parts:
+            try:
+                send_deposit_receipt.delay(
+                    part["tenant"].id,
+                    str(part["amount"]),
+                    event.transaction_id,
+                    payments[0].payment_date.isoformat(),
+                )
+            except Exception:  # noqa: BLE001
+                pass
+
+        names = " and ".join(
+            f"{p['tenant'].full_name} (KES {p['amount']:,.2f})" for p in parts
+        )
+        return Response(
+            {
+                "detail": f"KES {event.amount:,.2f} split between {names}. Payments recorded.",
                 "payment_id": event.payment_id,
             },
             status=status.HTTP_200_OK,

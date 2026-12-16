@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ReconciliationPage from "./ReconciliationPage";
 
 const mutate = vi.fn();
+const splitMutate = vi.fn();
 let me: Record<string, unknown> = { capabilities: ["view_finance", "record_money"] };
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: me }) }));
@@ -21,10 +22,17 @@ vi.mock("@/features/payments/tenantChoices", () => ({ toChoices: () => [] }));
 
 // A plain select stands in for the searchable picker.
 vi.mock("@/features/payments/TenantPicker", () => ({
-  TenantPicker: ({ onChange, ariaLabel }: { onChange: (id: number | null) => void; ariaLabel: string }) => (
-    <select aria-label={ariaLabel} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
+  TenantPicker: ({ value, onChange, ariaLabel }: {
+    value: number | null; onChange: (id: number | null) => void; ariaLabel: string;
+  }) => (
+    <select
+      aria-label={ariaLabel}
+      value={value ?? ""}
+      onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
+    >
       <option value="">—</option>
       <option value="195">Samuel Mogoko — MR203</option>
+      <option value="196">Acme Office — MCG08</option>
     </select>
   ),
 }));
@@ -46,6 +54,7 @@ vi.mock("@/hooks/useUnmatchedCredits", () => ({
     isLoading: false,
   }),
   useAssignCredit: () => ({ mutate, isPending: false }),
+  useAssignCreditSplit: () => ({ mutate: splitMutate, isPending: false }),
 }));
 
 describe("ReconciliationPage split", () => {
@@ -90,12 +99,75 @@ describe("ReconciliationPage split", () => {
   });
 });
 
+describe("ReconciliationPage split across units", () => {
+  beforeEach(() => {
+    mutate.mockReset();
+    splitMutate.mockReset();
+    me = { capabilities: ["view_finance", "record_money"] };
+    render(<ReconciliationPage />);
+  });
+
+  it("starts from the picked tenant and sends both parts", async () => {
+    const user = userEvent.setup();
+    await user.selectOptions(screen.getByLabelText(/Assign credit CB0385042/), "195");
+    await user.click(screen.getByRole("button", { name: /Split across units/ }));
+
+    expect(screen.getByLabelText("Tenancy for part 1")).toHaveValue("195");
+    expect(screen.queryByLabelText(/Period month/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Assign" })).toBeDisabled();
+
+    await user.type(screen.getByLabelText("Amount for part 1"), "20,000");
+    await user.selectOptions(screen.getByLabelText("Tenancy for part 2"), "196");
+    await user.click(screen.getByRole("button", { name: /Put the remaining/ }));
+    await user.click(screen.getByRole("button", { name: "Record split" }));
+
+    expect(splitMutate.mock.calls[0][0]).toEqual({
+      id: 7,
+      parts: [{ tenant: 195, amount: "20000" }, { tenant: 196, amount: "7000.00" }],
+    });
+    expect(mutate).not.toHaveBeenCalled();
+  });
+
+  it("won't record until the parts add up to the credit", async () => {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Split across units/ }));
+    await user.selectOptions(screen.getByLabelText("Tenancy for part 1"), "195");
+    await user.selectOptions(screen.getByLabelText("Tenancy for part 2"), "196");
+    await user.type(screen.getByLabelText("Amount for part 1"), "20000");
+    await user.type(screen.getByLabelText("Amount for part 2"), "6000");
+
+    expect(screen.getByText(/1000.00 still to allocate/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Record split" })).toBeDisabled();
+  });
+
+  it("won't put one tenancy in twice", async () => {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Split across units/ }));
+    await user.selectOptions(screen.getByLabelText("Tenancy for part 1"), "195");
+    await user.selectOptions(screen.getByLabelText("Tenancy for part 2"), "195");
+    await user.type(screen.getByLabelText("Amount for part 1"), "20000");
+    await user.type(screen.getByLabelText("Amount for part 2"), "7000");
+
+    expect(screen.getByText("Each tenancy can appear only once.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Record split" })).toBeDisabled();
+  });
+
+  it("cancel goes back to the single assign", async () => {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Split across units/ }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("button", { name: "Record split" })).toBeNull();
+    expect(screen.getByRole("button", { name: /Split across units/ })).toBeInTheDocument();
+  });
+});
+
 describe("ReconciliationPage, read-only", () => {
   it("shows a viewer what's waiting but not the controls to assign it", () => {
     me = { capabilities: ["view_finance", "view_property"] };
     render(<ReconciliationPage />);
     expect(screen.getByText(/CB0385042/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Assign" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Split across units/ })).toBeNull();
     expect(screen.getByText(/Assigning needs permission to record money/)).toBeInTheDocument();
   });
 });

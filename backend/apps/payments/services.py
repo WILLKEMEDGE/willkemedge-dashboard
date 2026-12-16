@@ -815,6 +815,123 @@ def assign_unmatched_credit(*, event_id: int, tenant, actor=None, deposit_amount
     return event, payments
 
 
+@transaction.atomic
+def assign_unmatched_credit_split(*, event_id: int, parts: list[dict], actor=None):
+    """Book one UNMATCHED bank credit across several tenancies, all or nothing.
+
+    For a cheque or transfer that pays more than one letting, such as one
+    company renting two spaces. Before this, the queue could only assign to one
+    tenant, so the office booked the money with Split payment and the bank's
+    copy stayed in Reconciliation for good (see ``link_credit_to_payments``).
+
+    ``parts`` is ``[{tenant, amount}]``. It needs two or more different
+    tenancies, every amount above zero, and a total equal to the credit exactly.
+    Each part is booked like a single assign: oldest arrears first under the
+    bank's transaction id, so a replay books nothing twice. Every part is rent:
+    a deposit, or money for one tenancy, goes through the single assign instead.
+
+    Every row shares one ``split_group``, with ``split_index`` numbering the
+    tenancy, so the payments list shows the parts together and a void with
+    requeue unwinds the whole credit and returns it to the queue whole.
+
+    Returns (event, payments). Raises CreditAlreadyResolved, or ValueError when
+    the parts don't describe the credit.
+    """
+    import uuid
+
+    from apps.accounts import audit
+
+    from .coop_ipn import _parse_narration, _posting_date
+    from .models import CoopIpnEvent, CoopIpnStatus
+
+    event = CoopIpnEvent.objects.select_for_update().get(pk=event_id)
+    if event.status != CoopIpnStatus.UNMATCHED:
+        raise CreditAlreadyResolved(
+            f"Event is not unmatched (status: {event.get_status_display()})."
+        )
+
+    if len(parts) < 2:
+        raise ValueError("A split needs at least two tenancies.")
+    tenant_ids = [p["tenant"].pk for p in parts]
+    if len(set(tenant_ids)) != len(tenant_ids):
+        raise ValueError("Each tenancy can appear only once in a split.")
+    amounts = [Decimal(str(p["amount"])).quantize(Decimal("0.01")) for p in parts]
+    if any(a <= ZERO for a in amounts):
+        raise ValueError("Every part must be greater than 0.")
+    allocated = sum(amounts, ZERO)
+    if allocated != event.amount:
+        gap = event.amount - allocated
+        raise ValueError(
+            f"The parts add up to KES {allocated:,.2f} but the bank credit is "
+            f"KES {event.amount:,.2f} ({'short by' if gap > 0 else 'over by'} "
+            f"KES {abs(gap):,.2f})."
+        )
+
+    pay_date = _posting_date(event.raw_payload or {})
+    channel = _parse_narration(event.narration).get("channel", event.channel or "bank")
+    # Unique per tenant on its own (the constraint and the replay guard are both
+    # scoped to the tenant), so every part can carry the credit's own key.
+    key = credit_idempotency_key(event)
+    group = uuid.uuid4().hex
+    count = len(parts)
+    booked: list[Payment] = []
+    for index, (part, amount) in enumerate(zip(parts, amounts, strict=True), start=1):
+        rows = allocate_payment_fifo(
+            tenant=part["tenant"],
+            amount=amount,
+            payment_date=pay_date,
+            source=channel,
+            reference=event.transaction_id,
+            notes=(
+                f"Part {index} of {count} of KES {event.amount:,.2f}; split by "
+                f"{actor or 'system'}; IPN event #{event.pk}"
+            ),
+            idempotency_key=key,
+            created_by=actor if getattr(actor, "is_authenticated", False) else None,
+        )
+        if any(p.voided_at for p in rows) or sum((p.amount for p in rows), ZERO) != amount:
+            # The replay guard handed back rows from an earlier booking.
+            raise CreditAlreadyResolved(
+                f"Bank credit {event.transaction_id} is already booked to "
+                f"{part['tenant']}; nothing was booked."
+            )
+        for row in rows:
+            row.split_group = group
+            row.split_index = index
+            row.split_count = count
+            row.split_total = event.amount
+            row.save(update_fields=["split_group", "split_index", "split_count", "split_total"])
+        booked.extend(rows)
+
+    event.status = CoopIpnStatus.RECORDED
+    event.detail = (
+        f"Split across {count} tenancies by {actor or 'system'}"
+    )[:255]
+    event.payment = booked[0]
+    event.save(update_fields=["status", "detail", "payment"])
+
+    audit.record(
+        actor=actor,
+        action="credit.assign_split",
+        object_type="coop_ipn_event",
+        object_id=event.pk,
+        summary=(
+            f"Split KES {event.amount} ({event.transaction_id}) across "
+            + ", ".join(f"{p['tenant']} KES {a:,.2f}" for p, a in zip(parts, amounts, strict=True))
+        ),
+        old_values={"status": CoopIpnStatus.UNMATCHED},
+        new_values={
+            "status": CoopIpnStatus.RECORDED,
+            "parts": [
+                {"tenant_id": p["tenant"].pk, "amount": str(a)}
+                for p, a in zip(parts, amounts, strict=True)
+            ],
+            "split_group": group,
+        },
+    )
+    return event, booked
+
+
 class CreditLinkError(Exception):
     """The payments named can't stand for this bank credit."""
 
