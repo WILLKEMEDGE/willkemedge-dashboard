@@ -26,6 +26,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from .models import NotificationChannel, NotificationStatus, TenantNotification
+from .statement_service import EMAIL_STATEMENT_MONTHS
 
 logger = logging.getLogger(__name__)
 
@@ -216,6 +217,7 @@ def send_tenant_statement(
     created_by=None,
     dedupe_key: str = "",
     connection=None,
+    months: int | None = EMAIL_STATEMENT_MONTHS,
 ) -> TenantNotification:
     """Email one tenant their rent statement with the PDF attached.
 
@@ -229,6 +231,10 @@ def send_tenant_statement(
     and from the 25th next month for the arcade — so a statement the office
     re-sends by hand is the same one the scheduled run emailed, rather than the
     previous month's or a month the tenant has not been billed for.
+
+    `months` is how many billing months the PDF itemises, earlier ones being
+    carried in as one opening balance. Three unless the office asks otherwise;
+    None sends the full history.
 
     `connection` is an open mail backend to send over, for batches that would
     otherwise pay an SMTP handshake per tenant; see `open_mail_connection`.
@@ -269,7 +275,9 @@ def send_tenant_statement(
         notification.save()
         return notification
 
-    statement = build_statement(tenant, statement_date=statement_date, period=period)
+    statement = build_statement(
+        tenant, statement_date=statement_date, period=period, months=months,
+    )
     notification.subject = (
         f"Rent Statement – {tenant.unit.building.name} {tenant.unit.label} – "
         f"{statement['statement_date']}"

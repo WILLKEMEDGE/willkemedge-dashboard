@@ -574,9 +574,35 @@ class TenantViewSet(viewsets.ModelViewSet):
     # not silenced by TENANT_NOTIFICATIONS_ENABLED, and neither passes a
     # dedupe_key — re-sending a statement on request is a normal thing to do.
 
+    @staticmethod
+    def _statement_months(request) -> int | None:
+        """How many months of history the office asked for.
+
+        Left out it is the standard three; "all" is the full history (None).
+        """
+        from rest_framework.exceptions import ValidationError
+
+        from apps.payments.statement_service import EMAIL_STATEMENT_MONTHS
+
+        raw = request.data.get("months")
+        if raw is None:
+            return EMAIL_STATEMENT_MONTHS
+        if raw == "all":
+            return None
+        try:
+            months = int(str(raw))
+        except ValueError:
+            months = 0
+        if not 1 <= months <= 120:
+            raise ValidationError({"months": 'Give a number of months from 1 to 120, or "all".'})
+        return months
+
     @action(detail=True, methods=["post"], url_path="email-statement")
     def email_statement(self, request, pk=None):
-        """POST /api/tenants/<id>/email-statement/ — email this tenant their statement."""
+        """POST /api/tenants/<id>/email-statement/ — email this tenant their statement.
+
+        Body (optional): {"months": 6} or {"months": "all"}; three by default.
+        """
         from apps.payments.notification_views import TenantNotificationSerializer
         from apps.payments.statement_delivery import send_tenant_statement
 
@@ -585,6 +611,7 @@ class TenantViewSet(viewsets.ModelViewSet):
             tenant,
             automatic=False,
             created_by=request.user if request.user.is_authenticated else None,
+            months=self._statement_months(request),
         )
         sent = notification.status == "sent"
         return Response(
@@ -601,7 +628,8 @@ class TenantViewSet(viewsets.ModelViewSet):
     def email_statements(self, request):
         """POST /api/tenants/email-statements/ — email a chosen set of tenants.
 
-        Body: {"tenant_ids": [1, 2, 3]}
+        Body: {"tenant_ids": [1, 2, 3]}, plus an optional "months" — a number
+        or "all" — applied to every statement in the send; three by default.
 
         Every id is reported on, including ones that could not be sent, so the
         UI can name the tenants who need an email address rather than just
@@ -626,6 +654,8 @@ class TenantViewSet(viewsets.ModelViewSet):
                 {"detail": "tenant_ids must be integers."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        months = self._statement_months(request)
 
         # Cap the batch: each statement renders a PDF, and the request is
         # synchronous. The whole roster is ~80, so this only ever trips on a
@@ -664,7 +694,8 @@ class TenantViewSet(viewsets.ModelViewSet):
             with open_mail_connection() as mail:
                 results = [
                     send_tenant_statement(
-                        tenant, automatic=False, created_by=user, connection=mail
+                        tenant, automatic=False, created_by=user, connection=mail,
+                        months=months,
                     )
                     for tenant in to_send
                 ]

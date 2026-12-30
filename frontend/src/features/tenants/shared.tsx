@@ -9,7 +9,10 @@ import toast from "react-hot-toast";
 
 import { Badge, Button, Modal } from "@/components/ui";
 import { useNotificationTemplates, useSendNotification } from "@/hooks/useNotifications";
-import { useEmailStatements, useRejectKyc, useUploadDocument, useVerifyKyc } from "@/hooks/useTenants";
+import {
+  useEmailStatement, useEmailStatements, useRejectKyc, useUploadDocument, useVerifyKyc,
+  type StatementMonths,
+} from "@/hooks/useTenants";
 import { getErrorMessage } from "@/lib/apiError";
 import { cn } from "@/lib/cn";
 import { downloadFile } from "@/lib/downloadPdf";
@@ -427,6 +430,84 @@ export function RemindModal({ tenant, onClose }: { tenant: TenantListItem; onClo
   );
 }
 
+// ─── How much history an emailed statement covers ────────────────────────────
+function StatementMonthsField({
+  value, onChange,
+}: {
+  value: StatementMonths;
+  onChange: (value: StatementMonths) => void;
+}) {
+  return (
+    <Field label="Period covered" hint="Earlier months are carried in as one opening balance.">
+      <select
+        className={inputCls}
+        value={value}
+        onChange={(e) =>
+          onChange(e.target.value === "all" ? "all" : (Number(e.target.value) as StatementMonths))
+        }
+      >
+        <option value={3}>Last 3 months</option>
+        <option value={6}>Last 6 months</option>
+        <option value={12}>Last 12 months</option>
+        <option value="all">Full history</option>
+      </select>
+    </Field>
+  );
+}
+
+// ─── Email one tenant their statement ────────────────────────────────────────
+export function EmailStatementModal({
+  tenant, onClose,
+}: {
+  tenant: TenantDetail;
+  onClose: () => void;
+}) {
+  const emailStatement = useEmailStatement();
+  const [months, setMonths] = useState<StatementMonths>(3);
+
+  const handleSend = async () => {
+    try {
+      const res = await emailStatement.mutateAsync({ tenantId: tenant.id, months });
+      if (res.sent > 0) {
+        toast.success(`Statement emailed to ${tenant.email}`);
+        onClose();
+      } else {
+        const err = res.notifications?.[0]?.error;
+        toast.error(err ? `Could not send: ${err}` : "The statement could not be emailed.");
+      }
+    } catch (e) {
+      toast.error(getErrorMessage(e, "Failed to email the statement."));
+    }
+  };
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      size="md"
+      eyebrow="Rent statement"
+      title={`Email ${tenant.full_name}`}
+      footer={
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose} disabled={emailStatement.isPending}>
+            Cancel
+          </Button>
+          <Button onClick={handleSend} loading={emailStatement.isPending}>
+            <Mail className="h-4 w-4" /> Send now
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-3">
+        <p className="break-words text-sm text-ink-600 dark:text-ink-300">
+          The statement goes to {tenant.email} as a PDF attachment, showing the balance as at today.
+        </p>
+        <StatementMonthsField value={months} onChange={setMonths} />
+      </div>
+    </Modal>
+  );
+}
+
 // ─── Email statements to a chosen set of tenants ─────────────────────────────
 /** Confirmation step before statements leave the building. Sending is
  *  outward-facing and cannot be recalled, so the office sees exactly who is
@@ -442,10 +523,11 @@ export function EmailStatementsModal({
   onSent: () => void;
 }) {
   const emailStatements = useEmailStatements();
+  const [months, setMonths] = useState<StatementMonths>(3);
 
   const handleSend = async () => {
     try {
-      const res = await emailStatements.mutateAsync(tenants.map((t) => t.id));
+      const res = await emailStatements.mutateAsync({ tenantIds: tenants.map((t) => t.id), months });
       const skipped = res.skipped ?? 0;
       const repeatNote = skipped > 0 ? ` · ${skipped} already sent in the last 10 minutes, not repeated` : "";
       if (res.sent > 0) {
@@ -492,6 +574,7 @@ export function EmailStatementsModal({
           {scopeLabel ? `${scopeLabel} — each` : "Each"} tenant gets their current rent
           statement as a PDF attachment, showing the balance as at today.
         </p>
+        <StatementMonthsField value={months} onChange={setMonths} />
         <div className="max-h-56 overflow-y-auto rounded-md hairline p-2">
           <div className="grid gap-1">
             {tenants.map((t) => (

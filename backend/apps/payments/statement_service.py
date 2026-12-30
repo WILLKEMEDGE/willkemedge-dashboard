@@ -21,7 +21,7 @@ Ledger rows are derived from stored records only:
 
 Public API
 ----------
-build_statement(tenant, *, statement_date=None, as_of=None, period=None) -> dict
+build_statement(tenant, *, statement_date=None, as_of=None, period=None, months=None) -> dict
 """
 from __future__ import annotations
 
@@ -43,6 +43,11 @@ from .meter_service import invoiced_with
 from .monthly_ledger import OPENING_MARKER
 
 ZERO = Decimal("0.00")
+
+#: How many billing months an EMAILED statement itemises unless someone asks for
+#: more. The month the statement is about counts as one of them. Statements the
+#: office downloads are not limited.
+EMAIL_STATEMENT_MONTHS = 3
 
 # Project-wide fallbacks used when a Building has no per-building override.
 # The legal entity, not a property name: statements are issued by the company,
@@ -237,17 +242,39 @@ def _ordinal(n: int) -> str:
     return f"{n}{suffix}"
 
 
+def _window_opens_on(tenant, period: tuple[int, int], months: int) -> _dt.date:
+    """The first posting date shown when a statement covers ``months`` months.
+
+    That is the day the earliest month's rent was invoiced, so a September
+    statement over three months opens with July's rent, dated 28 June. Move-in
+    is deliberately not applied as `_raised_on` does: a deposit paid the week
+    before moving in is not history to be folded away.
+    """
+    from .billing_calendar import billed_from, invoice_date, previous_period
+
+    first = period
+    for _ in range(months - 1):
+        first = previous_period(*first)
+    return invoice_date(tenant, billed_from(tenant, first))
+
+
 def _build_ledger(
     tenant,
     *,
     as_of: _dt.date | None,
     period_start: _dt.date | None = None,
+    show_from: _dt.date | None = None,
 ):
     """Return (rows, final_balance, brought_forward).
 
     Rows are dicts ready for the template. ``brought_forward`` is the running
     balance the moment before ``period_start`` — everything the account carries
     into the month the statement is about.
+
+    ``show_from`` folds every row posted before it into a single opening
+    balance. It changes only what is itemised: the folded rows are a prefix of
+    the printed ledger, so each remaining row carries the same running balance
+    it has on the full statement, and both returned figures are unaffected.
     """
     from . import books
     from .credits import issued_credits, sent_refunds
@@ -472,6 +499,20 @@ def _build_ledger(
             ZERO,
         )
 
+    if show_from:
+        folded = sum(
+            (invoice - payment
+             for shown, _o, _d, invoice, payment, _p in events if shown < show_from),
+            ZERO,
+        )
+        events = [e for e in events if e[0] >= show_from]
+        # Nil is left off, as it is for a nil opening position above.
+        if folded:
+            events.insert(0, (
+                show_from, _ORDER_OPENING, "Balance brought forward",
+                max(folded, ZERO), max(-folded, ZERO), show_from,
+            ))
+
     rows = []
     balance = ZERO
     for i, (shown, _order, desc, invoice, payment, _period) in enumerate(events, start=1):
@@ -514,6 +555,7 @@ def build_statement(
     statement_date: _dt.date | None = None,
     as_of: _dt.date | None = None,
     period: tuple[int, int] | None = None,
+    months: int | None = None,
 ) -> dict:
     """
     Build the full rent-statement payload for ``tenant``.
@@ -533,6 +575,10 @@ def build_statement(
                       that pass ``as_of`` must leave this alone — cutting the
                       ledger short of the stated month would leave the summary
                       box no longer footing to the ledger's closing balance.
+    months          : itemise only this many billing months, ending with
+                      ``period``; anything earlier becomes one "Balance brought
+                      forward" row. None (the default) prints the full history.
+                      Only the ledger rows change — every total is the same.
     """
     statement_date = statement_date or _dt.date.today()
     period = period or (statement_date.year, statement_date.month)
@@ -592,7 +638,8 @@ def build_statement(
         if last_row is not None else None
     )
     rows, balance, arrears_bf = _build_ledger(
-        tenant, as_of=as_of, period_start=period_start
+        tenant, as_of=as_of, period_start=period_start,
+        show_from=_window_opens_on(tenant, period, months) if months else None,
     )
 
     if current_rows:
@@ -846,5 +893,6 @@ def build_statement(
         "has_bank": bool(bank_account),
 
         # --- ledger ---
+        "ledger_months": months,
         "rows": rows,
     }
