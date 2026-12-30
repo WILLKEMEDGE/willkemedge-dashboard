@@ -236,12 +236,16 @@ export interface StatementEmailResult {
   }[];
 }
 
+/** How much history an emailed statement itemises. Earlier months are carried
+ *  in as one opening balance. */
+export type StatementMonths = 3 | 6 | 12 | "all";
+
 /** Email one tenant their rent statement (PDF attached). */
 export function useEmailStatement() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (tenantId: number | string) => {
-      const { data } = await api.post(`/tenants/${tenantId}/email-statement/`);
+    mutationFn: async ({ tenantId, months }: { tenantId: number; months: StatementMonths }) => {
+      const { data } = await api.post(`/tenants/${tenantId}/email-statement/`, { months });
       return data as StatementEmailResult;
     },
     onSuccess: () => {
@@ -254,12 +258,13 @@ export function useEmailStatement() {
 export function useEmailStatements() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (tenantIds: number[]) => {
+    mutationFn: async ({ tenantIds, months }: { tenantIds: number[]; months: StatementMonths }) => {
       // A whole property renders a PDF and sends an email per tenant in one
       // request; the default 10s timeout reported "failed" while the server
       // kept sending, and the retry emailed everyone twice.
       const { data } = await api.post("/tenants/email-statements/", {
         tenant_ids: tenantIds,
+        months,
       }, { timeout: BULK_SEND_TIMEOUT_MS });
       return data as StatementEmailResult;
     },

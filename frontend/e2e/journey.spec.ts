@@ -60,6 +60,30 @@ test.describe("Core journey", () => {
     await expect(page.getByText("1 tenant selected")).toBeHidden();
   });
 
+  test("a tenant's statement covers three months unless another period is picked", async ({ page }) => {
+    await seedAuth(page);
+    const bodies: unknown[] = [];
+    await page.route("**/tenants/1/email-statement/", async (route) => {
+      bodies.push(route.request().postDataJSON());
+      await route.fulfill({ status: 201, json: { sent: 1, failed: 0, total: 1, notifications: [] } });
+    });
+    await page.goto("/tenants/1");
+
+    const open = page.getByRole("button", { name: "Email Statement" });
+    await open.click();
+    const period = page.getByLabel("Period covered");
+    await expect(period).toHaveValue("3");
+    await page.getByRole("button", { name: /send now/i }).click();
+    await expect(period).toBeHidden();
+
+    await open.click();
+    await period.selectOption("Full history");
+    await page.getByRole("button", { name: /send now/i }).click();
+    await expect(period).toBeHidden();
+
+    expect(bodies).toEqual([{ months: 3 }, { months: "all" }]);
+  });
+
   test("a property page emails statements to its current tenants", async ({ page }) => {
     await seedAuth(page);
     await page.goto("/buildings/1");
