@@ -98,8 +98,8 @@ nothing on a schedule.
 
    | `<job>` slug | What it does | Suggested schedule (EAT) |
    |---|---|---|
-   | `rent-reminders` | SMS N days before each tenant's due day | daily 08:00 |
-   | `arrears-reminders` | SMS on/after due day when unpaid | daily 09:00 |
+   | `rent-reminders` | SMS N days before each tenant's due day, unless paid | daily 08:00 |
+   | `arrears-reminders` | SMS from the day after the due day when unpaid | daily 09:00 |
    | `monthly-arrears` | Raise **next** month's rent (commercial) | 25th of month 06:30 |
    | `monthly-statements` | Send **next** month's statement (commercial) | 25th of month 07:00 |
    | `monthly-arrears` | Raise **next** month's rent (residential) | 28th of month 06:30 |
