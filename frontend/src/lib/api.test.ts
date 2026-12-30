@@ -74,4 +74,33 @@ describe("api token refresh", () => {
     expect(authStorage.getRefresh()).toBe("refresh-0");
     expect(authStorage.getAccess()).toBe("access-new");
   });
+
+  it("refreshes on launch, when /auth/me/ is the first call with an expired token", async () => {
+    vi.spyOn(axios, "post").mockImplementation(async () => {
+      validAccess = "access-new";
+      return { data: { access: "access-new", refresh: "refresh-new" } };
+    });
+
+    validAccess = "rotated-away";
+    await expect(api.get("/auth/me/")).resolves.toMatchObject({ status: 200 });
+    expect(authStorage.getRefresh()).toBe("refresh-new");
+  });
+
+  it("keeps the session when the refresh gets no answer", async () => {
+    vi.spyOn(axios, "post").mockRejectedValue(new AxiosError("Network Error", "ERR_NETWORK"));
+
+    validAccess = "rotated-away";
+    await expect(api.get("/auth/me/")).rejects.toThrow("Network Error");
+    expect(authStorage.getRefresh()).toBe("refresh-0");
+  });
+
+  it("ends the session when the server refuses the refresh token", async () => {
+    const refused = new AxiosError("refused");
+    refused.response = { status: 401 } as AxiosError["response"];
+    vi.spyOn(axios, "post").mockRejectedValue(refused);
+
+    validAccess = "rotated-away";
+    await expect(api.get("/auth/me/")).rejects.toThrow();
+    expect(authStorage.getRefresh()).toBeNull();
+  });
 });
