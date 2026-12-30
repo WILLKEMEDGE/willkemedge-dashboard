@@ -69,7 +69,7 @@ export default function MobileNav() {
                   <span
                     className={cn(
                       "flex h-9 w-9 items-center justify-center rounded-md transition-all",
-                      isActive ? "bg-ink-900 text-white shadow-float" : "bg-transparent"
+                      isActive ? "bg-ink-900 text-canvas shadow-float" : "bg-transparent"
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -95,7 +95,7 @@ export default function MobileNav() {
             <span
               className={cn(
                 "flex h-9 w-9 items-center justify-center rounded-md transition-all",
-                menuActive ? "bg-ink-900 text-white shadow-float" : ""
+                menuActive ? "bg-ink-900 text-canvas shadow-float" : ""
               )}
             >
               <Menu className="h-4 w-4" />
@@ -111,7 +111,7 @@ export default function MobileNav() {
         aria-hidden
         onClick={() => setOpen(false)}
         className={cn(
-          "fixed inset-0 z-50 bg-ink-900/40 backdrop-blur-[2px] transition-opacity duration-200 motion-reduce:transition-none md:hidden",
+          "fixed inset-0 z-50 bg-neutral-950/50 backdrop-blur-[2px] transition-opacity duration-200 motion-reduce:transition-none md:hidden",
           open ? "opacity-100" : "pointer-events-none opacity-0"
         )}
       />

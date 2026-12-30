@@ -47,7 +47,7 @@ export default function PwaStatus() {
     // Sits above the phone's bottom bar. Only the update card takes taps.
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-3 bottom-28 z-50 flex flex-col items-center gap-2 md:bottom-4"
+      className="pointer-events-none fixed inset-x-3 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 md:bottom-4"
     >
       {!online && (
         <p className="flex items-center gap-2 rounded-full bg-navy-900 px-4 py-2 text-sm font-medium text-white shadow-md">

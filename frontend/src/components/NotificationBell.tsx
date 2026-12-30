@@ -51,7 +51,7 @@ export default function NotificationBell() {
   }, [open]);
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="sm:relative" ref={ref}>
       <button
         aria-label={`Notifications — ${count} alert${count !== 1 ? "s" : ""}`}
         onClick={() => setOpen((v) => !v)}
@@ -61,7 +61,7 @@ export default function NotificationBell() {
           open && "bg-ink-900/10",
         )}
       >
-        <Bell className="h-4 w-4 text-ink-700 dark:text-white/80" />
+        <Bell className="h-4 w-4 text-ink-700" />
         {count > 0 && (
           <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-coral-500 text-[9px] font-bold text-white shadow animate-pulse">
             {count > 9 ? "9+" : count}
@@ -70,9 +70,9 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[340px] animate-fade-up rounded-xl bg-white shadow-float ring-1 ring-ink-100 dark:bg-ink-900 dark:ring-ink-700">
+        <div className="absolute inset-x-2 top-[calc(100%+8px)] z-50 animate-fade-up rounded-xl bg-surface sm:left-auto sm:right-0 sm:w-[340px] shadow-float ring-1 ring-ink-100">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3 dark:border-ink-700">
+          <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3">
             <div className="flex items-center gap-2">
               <Bell className="h-4 w-4 text-ink-700 dark:text-white/70" />
               <p className="font-display text-sm font-semibold text-ink-900 dark:text-white">
@@ -87,7 +87,8 @@ export default function NotificationBell() {
               )}
               <button
                 onClick={() => setOpen(false)}
-                className="rounded-md p-1 text-ink-400 hover:text-ink-700 dark:hover:text-white"
+                aria-label="Close alerts"
+                className="rounded-md p-2 text-ink-400 hover:text-ink-700 dark:hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -107,16 +108,16 @@ export default function NotificationBell() {
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-ink-100 dark:divide-ink-700">
+              <ul className="divide-y divide-ink-100">
                 {alerts.map((a, i) => {
                   const Icon = ICON_MAP[a.type] ?? AlertTriangle;
                   const tone = TONE_MAP[a.type] ?? "text-ink-600 bg-ink-100";
                   return (
-                    <li key={i} className="flex items-start gap-3 px-4 py-3 hover:bg-ink-50 dark:hover:bg-ink-800 transition-colors">
+                    <li key={i} className="flex items-start gap-3 px-4 py-3 hover:bg-ink-50 transition-colors">
                       <span className={cn("mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full", tone)}>
                         <Icon className="h-3.5 w-3.5" />
                       </span>
-                      <p className="text-[13px] leading-snug text-ink-800 dark:text-ink-200">
+                      <p className="text-[13px] leading-snug text-ink-800">
                         {a.message}
                       </p>
                     </li>
@@ -127,7 +128,7 @@ export default function NotificationBell() {
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-between border-t border-ink-100 px-4 py-2.5 dark:border-ink-700">
+          <div className="flex items-center justify-between border-t border-ink-100 px-4 py-2.5">
             <Link
               to="/dashboard"
               onClick={() => setOpen(false)}

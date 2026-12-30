@@ -501,7 +501,7 @@ export default function PaymentsPage() {
                 className={cn(
                   "rounded-full px-3 py-1.5 text-xs font-medium transition-all",
                   active
-                    ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
+                    ? "bg-ink-900 text-canvas shadow-float"
                     : "glass text-ink-700"
                 )}
               >
@@ -536,7 +536,7 @@ export default function PaymentsPage() {
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
             showVoided
-              ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
+              ? "bg-ink-900 text-canvas shadow-float"
               : "glass text-ink-700"
           )}
           title="Show payments that have been voided"

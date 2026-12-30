@@ -86,7 +86,7 @@ export default function QuickActions() {
 
   let n = 0;
   return (
-    <div ref={wrap} className="relative">
+    <div ref={wrap} className="sm:relative">
       <button
         ref={button}
         type="button"
@@ -94,7 +94,7 @@ export default function QuickActions() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        className="flex items-center gap-1.5 rounded-full bg-teal-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+        className="flex h-9 w-9 items-center justify-center gap-1.5 rounded-full bg-teal-600 sm:w-auto sm:px-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
       >
         <Plus className="h-4 w-4" />
         <span className="hidden sm:inline">Quick actions</span>
@@ -108,7 +108,7 @@ export default function QuickActions() {
           aria-label="Quick actions"
           tabIndex={-1}
           onKeyDown={onKeyDown}
-          className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-lg border border-border bg-surface py-1.5 shadow-float"
+          className="absolute inset-x-2 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto sm:left-auto sm:right-0 sm:w-72 rounded-lg border border-border bg-surface py-1.5 shadow-float"
         >
           {groups.map((g) => (
             <div key={g.name} role="group" aria-label={g.name} className="py-1">

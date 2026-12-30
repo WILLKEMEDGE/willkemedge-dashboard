@@ -166,7 +166,7 @@ export function SearchBox({ value, onChange, placeholder = "Search tenant or uni
 
 // ─── filters ─────────────────────────────────────────────────────────────────
 export function FilterBar({ children }: { children: ReactNode }) {
-  return <div className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>;
+  return <div className="filter-bar flex min-w-0 flex-wrap items-center gap-2">{children}</div>;
 }
 
 export function BuildingFilter({ value, onChange, lettableOnly = false }: {
@@ -240,7 +240,7 @@ export function MonthRange({ from, to, onFrom, onTo }: {
   from: string; to: string; onFrom: (v: string) => void; onTo: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1 text-xs text-ink-500">
+    <div className="date-range flex flex-wrap items-center gap-1 text-xs text-ink-500">
       <span>From</span>
       <input type="month" aria-label="From month" value={from} onChange={(e) => onFrom(e.target.value)} className={selectCls} />
       <span>to</span>
@@ -253,7 +253,7 @@ export function DateRange({ from, to, onFrom, onTo }: {
   from: string; to: string; onFrom: (v: string) => void; onTo: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1 text-xs text-ink-500">
+    <div className="date-range flex flex-wrap items-center gap-1 text-xs text-ink-500">
       <span>From</span>
       <input type="date" aria-label="From date" value={from} onChange={(e) => onFrom(e.target.value)} className={selectCls} />
       <span>to</span>

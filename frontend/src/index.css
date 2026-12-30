@@ -141,6 +141,7 @@
 
   /* ── Dark mode ──────────────────────────────────────────────────────── */
   .dark {
+    color-scheme: dark;                 /* native date pickers, selects, scrollbars */
     --app: var(--neutral-950);          /* #020617 */
     --app-from: 2 6 23;
     --app-to: 15 23 42;
@@ -163,6 +164,14 @@
     --warning-soft: 69 39 10;
     --danger-soft: 69 10 10;
     --info-soft: 4 47 46;
+    --danger: 239 68 68;                /* the light-mode red is too dark on navy */
+
+    /* Accent text and tints: brighter on dark, and tints go deep not pale. */
+    --sage-50: 4 47 46;       --sage-100: 11 71 66;
+    --sage-600: var(--teal-600); --sage-700: var(--teal-500);
+    --ochre-50: 4 47 46;      --ochre-600: var(--teal-600);
+    --coral-50: 67 28 12;     --coral-600: var(--orange-600);
+    --peri-50: var(--neutral-800); --peri-600: var(--neutral-300);
 
     --ink-900: var(--text-primary);
     --ink-700: var(--neutral-300);
@@ -308,4 +317,53 @@
 
   /* Grain overlay neutralized — clean SaaS surfaces, no paper texture */
   .grain::before { content: none; }
+}
+
+/* `teal-700/800` double as button fills, so only their use as text brightens. */
+.dark :is(.text-teal-700, .text-teal-800, .hover\:text-teal-800:hover) {
+  color: rgb(var(--teal-600));
+}
+
+/* Report and accounting filters: full-width, lined-up controls on a phone. */
+@media (max-width: 639px) {
+  .filter-bar {
+    width: 100%;
+  }
+  .filter-bar > :is(select, label, div) {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .filter-bar > label > input {
+    width: 100%;
+  }
+  .filter-bar > div > :is(select, button:not([aria-label])) {
+    flex: 1 1 0;
+    max-width: none;
+  }
+  .filter-bar > .date-range {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .filter-bar > .date-range > input {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Touch screens. iPhones zoom the page when a focused field is under 16px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  input:is([type="checkbox"], [type="radio"]) {
+    min-width: 20px;
+    min-height: 20px;
+  }
+  /* Small text links and icon buttons get a finger-sized height. */
+  :is(a, button):is(.inline-flex, .flex):not([role="switch"], [aria-label]) {
+    min-height: 36px;
+  }
 }

@@ -251,7 +251,7 @@ function MaintenanceModal({
       {loadingRequests ? (
         <p className="mt-6 text-xs text-ink-500">Loading maintenance history…</p>
       ) : requests.length > 0 ? (
-        <div className="mt-6 border-t border-ink-100 pt-4 dark:border-ink-700">
+        <div className="mt-6 border-t border-ink-100 pt-4">
           <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">
             Maintenance history
           </p>
