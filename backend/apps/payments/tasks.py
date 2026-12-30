@@ -709,25 +709,23 @@ def generate_monthly_arrears() -> int:
 def send_rent_reminders() -> int:
     """
     Daily at 08:00 EAT. Send each active tenant a rent-reminder SMS when their
-    rent due date is within RENT_REMINDER_LEAD_DAYS days.
+    rent due date is within RENT_REMINDER_LEAD_DAYS days and that month's rent
+    is not already paid (reminder_rules.rent_reminder_due).
 
     Idempotent: one reminder per tenant per period, keyed by dedupe_key, so
     re-running the job (or a missed-then-recovered scheduler) never double-sends.
     The Africa's Talking delivery receipt is persisted on the notification by
     dispatch_notification.
     """
-    import calendar
-    from datetime import date
-
     from django.conf import settings
 
     from .models import NotificationChannel, NotificationStatus, TenantNotification
     from .notification_services import dispatch_notification
     from .notification_templates import get_template
+    from .reminder_rules import rent_reminder_due
 
     lead_days = int(getattr(settings, "RENT_REMINDER_LEAD_DAYS", 3))
     today = timezone.localdate()
-    last_day = calendar.monthrange(today.year, today.month)[1]
     template = get_template("rent_reminder")
     sent = 0
 
@@ -735,16 +733,8 @@ def send_rent_reminders() -> int:
     for tenant in active:
         if not tenant.unit_id or not tenant.phone:
             continue
-        # Clamp the due day to the current month's length (e.g. 31 → 30 / 28).
-        due_day = min(int(tenant.due_day or 5), last_day)
-        due_date = date(today.year, today.month, due_day)
-        days_until = (due_date - today).days
-        if not 0 <= days_until <= lead_days:
-            continue
-        # Nothing is billed after a notice tenant's move-out month, so there
-        # is no rent to remind them of.
-        last = last_billable_period(tenant)
-        if last is not None and (due_date.year, due_date.month) > last:
+        due_date = rent_reminder_due(tenant, today, lead_days)
+        if due_date is None:
             continue
 
         dedupe_key = f"rent_reminder:{tenant.id}:{due_date:%Y-%m}"
@@ -770,33 +760,26 @@ def send_rent_reminders() -> int:
 
 
 # ---------------------------------------------------------------------------
-# Arrears reminders (Feature 6) — SMS on/after due day when rent is unpaid
+# Arrears reminders (Feature 6) — SMS from the day after the due day when rent is unpaid
 # ---------------------------------------------------------------------------
 
 @shared_task
 def send_arrears_reminders() -> int:
     """
     Daily at 09:00 EAT. Send an overdue-rent SMS to each active tenant whose
-    rent for the current period is still unpaid once their due day has passed.
+    rent for the current period is still unpaid the day after it fell due
+    (reminder_rules.overdue_rent).
 
     Unpaid is sourced from the canonical Arrears row for the current period
     (so the figure matches the tenant statement). One reminder per tenant per
     period via dedupe_key — re-running the job never double-sends.
     """
-    import calendar
-    from datetime import date
-
-    from .models import (
-        Arrears,
-        NotificationChannel,
-        NotificationStatus,
-        TenantNotification,
-    )
+    from .models import NotificationChannel, NotificationStatus, TenantNotification
     from .notification_services import dispatch_notification
     from .notification_templates import get_template
+    from .reminder_rules import overdue_rent
 
     today = timezone.localdate()
-    last_day = calendar.monthrange(today.year, today.month)[1]
     template = get_template("rent_overdue")
     sent = 0
 
@@ -804,21 +787,10 @@ def send_arrears_reminders() -> int:
     for tenant in active:
         if not tenant.unit_id or not tenant.phone:
             continue
-        due_day = min(int(tenant.due_day or 5), last_day)
-        due_date = date(today.year, today.month, due_day)
-        if today < due_date:
-            continue  # rent not due yet this period
+        if overdue_rent(tenant, today) is None:
+            continue
 
-        arrears = Arrears.objects.filter(
-            tenant=tenant,
-            period_month=today.month,
-            period_year=today.year,
-            is_cleared=False,
-        ).first()
-        if not arrears or arrears.balance <= 0:
-            continue  # nothing outstanding for the current period
-
-        dedupe_key = f"rent_overdue:{tenant.id}:{due_date:%Y-%m}"
+        dedupe_key = f"rent_overdue:{tenant.id}:{today:%Y-%m}"
         if TenantNotification.objects.filter(dedupe_key=dedupe_key).exists():
             continue
 
@@ -893,11 +865,16 @@ def send_monthly_statements(period_iso: str | None = None) -> dict:
     water and each due 5 October. `billing_calendar.tenant_billing_period`
     works out which.
 
+    From the first run day until a tenant's own, they are left alone
+    (`billing_calendar.waits_for_run_day`): the 25th writes to commercial
+    tenants only. Without that, a residential tenant whose current-month
+    statement never went out would get it on the 25th and the next month's on
+    the 28th.
+
     One run therefore serves both kinds of letting and no run sends twice,
     because the dedupe key is the month STATED. On 25 September a residential
-    tenant is still on September, which went out on 28 August, so they are
-    skipped; on 28 September a commercial tenant is on October, which went out
-    on the 25th, so they are skipped. The catch-up run on the 1st finds
+    tenant waits for the 28th; on 28 September a commercial tenant is on
+    October, which went out on the 25th, so they are skipped. The catch-up run on the 1st finds
     everyone already sent unless one of those days failed. Nobody has to
     reason about who a given day's run is "for".
 
@@ -928,7 +905,7 @@ def send_monthly_statements(period_iso: str | None = None) -> dict:
     Returns per-outcome counts, which the cron endpoint echoes in its response so
     the scheduler's log says what actually happened.
     """
-    from .billing_calendar import previous_period
+    from .billing_calendar import previous_period, waits_for_run_day
     from .meter_service import missing_usage_reading
     from .models import NotificationStatus, TenantNotification
     from .statement_delivery import (
@@ -954,6 +931,8 @@ def send_monthly_statements(period_iso: str | None = None) -> dict:
         # Tenants on notice whose invoice month is after the month they leave:
         # nothing is billed for it, so no invoice goes either.
         "past_move_out": 0,
+        # Tenants whose own invoice day is still to come this month.
+        "not_their_day": 0,
     }
 
     def _already_sent(key):
@@ -967,6 +946,10 @@ def send_monthly_statements(period_iso: str | None = None) -> dict:
             if not tenant.unit_id:
                 counts["no_email"] += 1
                 counts["no_phone"] += 1
+                continue
+
+            if not forced_period and waits_for_run_day(tenant, as_at):
+                counts["not_their_day"] += 1
                 continue
 
             period = forced_period or tenant_billing_period(tenant, as_at)

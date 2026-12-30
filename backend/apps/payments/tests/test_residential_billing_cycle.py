@@ -339,14 +339,14 @@ class TestOneRunServesBothDays:
         house = _house(building, email="house@example.com")
         shop = _shop(building, email="shop@example.com")
 
-        _run(dt.date(2026, 8, 25))       # shop: September; house: August
+        _run(dt.date(2026, 8, 25))       # shop: September; house waits
         _run(dt.date(2026, 8, 28))       # house: September; shop already sent
-        commercial = _run(COMMERCIAL_DAY)   # shop: October; house already sent
+        commercial = _run(COMMERCIAL_DAY)   # shop: October; house waits
         residential = _run(RESIDENTIAL_DAY)  # house: October; shop already sent
         catch_up = _run(CATCH_UP)        # nothing new
 
-        assert (commercial["sent"], commercial["skipped"]) == (1, 1)
-        assert commercial["periods"] == {"2026-09": 1, "2026-10": 1}
+        assert (commercial["sent"], commercial["not_their_day"]) == (1, 1)
+        assert commercial["periods"] == {"2026-10": 1}
         assert (residential["sent"], residential["skipped"]) == (1, 1)
         assert residential["periods"] == {"2026-10": 2}
         assert (catch_up["sent"], catch_up["skipped"]) == (0, 2)
@@ -356,12 +356,24 @@ class TestOneRunServesBothDays:
             .values_list("tenant_id", "dedupe_key")
         )
         assert sent == {
-            (house.id, f"statement:{house.id}:2026-08"),
             (shop.id, f"statement:{shop.id}:2026-09"),
             (house.id, f"statement:{house.id}:2026-09"),
             (shop.id, f"statement:{shop.id}:2026-10"),
             (house.id, f"statement:{house.id}:2026-10"),
         }
+
+    @pytest.mark.parametrize("day", [25, 26, 27])
+    def test_a_house_never_sent_this_month_is_not_written_to_before_the_28th(self, building, day):
+        """December 2026: with messaging off nothing was marked sent, so the
+        25th's run went for all 84 tenants, houses included."""
+        house = _house(building)
+
+        counts = _run(dt.date(2026, 9, day))
+
+        assert (counts["sent"], counts["sms_sent"], counts["not_their_day"]) == (0, 0, 1)
+        assert not TenantNotification.objects.filter(tenant=house).exists()
+
+        assert _run(RESIDENTIAL_DAY)["periods"] == {"2026-10": 1}
 
     def test_the_first_sends_a_house_its_invoice_when_the_28th_failed(self, building):
         house = _house(building)

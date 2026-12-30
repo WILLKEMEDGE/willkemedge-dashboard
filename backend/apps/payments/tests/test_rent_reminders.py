@@ -15,7 +15,7 @@ from unittest.mock import patch
 import pytest
 
 from apps.buildings.models import Building, Unit, UnitStatus
-from apps.payments.models import NotificationStatus, TenantNotification
+from apps.payments.models import Arrears, NotificationStatus, TenantNotification
 from apps.payments.tasks import send_rent_reminders
 from apps.tenants.models import Tenant, TenantStatus
 
@@ -62,6 +62,20 @@ class TestRentReminders:
         assert "Sarah Hamisi" in note.body   # tenant name
         assert "20,000" in note.body          # amount due
         assert "18" in note.body              # due date (day)
+
+    @pytest.mark.parametrize("balance, month, reminded", [
+        ("0", 6, 0),       # this month paid: nothing to remind them of
+        ("5000", 6, 1),    # part paid: still owes
+        ("0", 5, 1),       # last month paid says nothing about this one
+    ])
+    def test_paid_tenants_are_left_out(self, building, balance, month, reminded):
+        tenant = _make_tenant(building, due_day=18)
+        Arrears.objects.create(
+            tenant=tenant, period_month=month, period_year=2026, expected_rent=Decimal("20000"),
+            amount_paid=Decimal("20000") - Decimal(balance), balance=Decimal(balance),
+            is_cleared=balance == "0",
+        )
+        assert _run() == reminded
 
     def test_does_not_fire_outside_window(self, building):
         _make_tenant(building, due_day=28)  # 13 days away

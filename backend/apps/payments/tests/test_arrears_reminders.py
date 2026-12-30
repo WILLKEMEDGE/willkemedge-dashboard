@@ -2,9 +2,9 @@
 Tests for the arrears-reminder SMS job (Day 4 · Feature 6).
 
 Covers the acceptance criteria:
-  - auto SMS fires on/after the due day when the current period is unpaid
+  - auto SMS fires from the day after the due day when the current period is unpaid
   - sourced from the canonical Arrears row (matches the tenant statement)
-  - does NOT fire before the due day, or when the period is paid/cleared
+  - does NOT fire on or before the due day, or when the period is paid/cleared
   - one reminder per tenant per period (idempotent), skips no-phone/non-active
 """
 from datetime import date
@@ -72,6 +72,12 @@ class TestArrearsReminders:
         _arrears(tenant, balance="20000")
         assert _run() == 0
         assert TenantNotification.objects.count() == 0
+
+    def test_rent_due_today_is_not_overdue_until_tomorrow(self, building):
+        tenant = _make_tenant(building)
+        _arrears(tenant)
+        assert _run(date(2026, 6, 5)) == 0
+        assert _run(date(2026, 6, 6)) == 1
 
     def test_does_not_fire_when_period_cleared(self, building):
         tenant = _make_tenant(building)
