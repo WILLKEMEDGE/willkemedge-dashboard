@@ -61,7 +61,7 @@ def _notify_tenant_payment(tenant, amount, reference: str, payment_date) -> None
         send_sms,
     )
     from .pdf_service import render_to_pdf
-    from .statement_service import build_statement
+    from .statement_service import EMAIL_STATEMENT_MONTHS, build_statement
 
     # Master switch — see TENANT_NOTIFICATIONS_ENABLED in settings/base.py.
     # Returning cleanly (not raising) so the caller does not retry: the payment
@@ -80,7 +80,10 @@ def _notify_tenant_payment(tenant, amount, reference: str, payment_date) -> None
 
     # Build the statement once — the SMS now carries the same five named totals
     # as the email receipt, so both channels agree.
-    statement = build_statement(tenant, statement_date=payment_date, as_of=payment_date)
+    statement = build_statement(
+        tenant, statement_date=payment_date, as_of=payment_date,
+        months=EMAIL_STATEMENT_MONTHS,
+    )
 
     msg = payment_sms_message(tenant.full_name, amount, unit_label, reference, statement)
     send_sms(tenant.phone, msg)

@@ -26,12 +26,12 @@ import { optionalEmail } from "@/features/tenants/email";
 import { FirstRentMonthField } from "@/features/tenants/FirstRentMonthField";
 import { firstRentMonthForApi, firstRentMonthFromApi } from "@/features/tenants/firstRentMonth";
 import { SpacePanel } from "@/features/tenants/SpacePanel";
-import { Field, KycPanel, RemindModal, inputCls } from "@/features/tenants/shared";
+import { EmailStatementModal, Field, KycPanel, RemindModal, inputCls } from "@/features/tenants/shared";
 import { useAuth } from "@/hooks/useAuth";
 import { useCreditPosition } from "@/hooks/useCredits";
 import type { Payment } from "@/hooks/usePayments";
 import {
-  useEmailStatement, usePaymentHistory, useMoveOutNotice, useMoveOutTenant, useTenant,
+  usePaymentHistory, useMoveOutNotice, useMoveOutTenant, useTenant,
   useUpdateTenant,
 } from "@/hooks/useTenants";
 import { CAP, can } from "@/lib/access";
@@ -203,7 +203,7 @@ export default function TenantDetailPage() {
   const creditsHeld = Number(creditPosition?.credits_held ?? 0);
   const refundsToSend = Number(creditPosition?.refunds_to_send ?? 0);
   const [downloading, setDownloading] = useState(false);
-  const emailStatement = useEmailStatement();
+  const [emailingStatement, setEmailingStatement] = useState(false);
 
   const editForm = useForm<EditFormValues>({ resolver: zodResolver(editSchema) });
   const noticeForm = useForm<NoticeFormValues>({
@@ -237,24 +237,6 @@ export default function TenantDetailPage() {
       });
     }
   }, [tenant, editForm]);
-
-  async function handleEmailStatement() {
-    if (!tenant?.email) {
-      toast.error("This tenant has no email address on file. Add one under Edit.");
-      return;
-    }
-    try {
-      const res = await emailStatement.mutateAsync(tenant.id);
-      if (res.sent > 0) {
-        toast.success(`Statement emailed to ${tenant.email}`);
-      } else {
-        const err = res.notifications?.[0]?.error;
-        toast.error(err ? `Could not send: ${err}` : "The statement could not be emailed.");
-      }
-    } catch (e) {
-      toast.error(getErrorMessage(e, "Failed to email the statement."));
-    }
-  }
 
   async function handleStatement() {
     setDownloading(true);
@@ -322,8 +304,7 @@ export default function TenantDetailPage() {
               {canMessage && (
                 <Button
                   variant="outline"
-                  onClick={handleEmailStatement}
-                  loading={emailStatement.isPending}
+                  onClick={() => setEmailingStatement(true)}
                   disabled={!tenant.email}
                   title={tenant.email
                     ? `Email the statement to ${tenant.email}`
@@ -899,6 +880,9 @@ export default function TenantDetailPage() {
           is what anyone opening this page is usually here to read. */}
       <KycPanel tenant={tenant} />
 
+      {emailingStatement && (
+        <EmailStatementModal tenant={tenant} onClose={() => setEmailingStatement(false)} />
+      )}
       {reminding && <RemindModal tenant={tenant} onClose={() => setReminding(false)} />}
     </div>
   );

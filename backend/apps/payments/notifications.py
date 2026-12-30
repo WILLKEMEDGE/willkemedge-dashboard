@@ -456,6 +456,20 @@ def statement_summary_email_html(tenant_name: str, statement: dict) -> str:
             '<div style="padding:2px 0">Please contact the management office for payment details.</div>'
         )
 
+    months = statement.get("ledger_months")
+    if months:
+        span = "month" if months == 1 else f"{months} months"
+        coverage = (
+            f"The attached PDF shows the transactions for the last {span}, with any earlier "
+            "balance brought forward. If you would like a statement covering a longer period, "
+            "or notice any discrepancy, please contact the management office."
+        )
+    else:
+        coverage = (
+            "The attached PDF shows the full transaction history behind this balance. "
+            "If you notice any discrepancy, please contact the management office."
+        )
+
     return f"""<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#222;max-width:560px;margin:0 auto;padding:16px">
   <div style="background:#0b3d2e;color:#fff;padding:14px 16px;border-radius:4px 4px 0 0">
     <div style="font-size:18px;font-weight:bold;letter-spacing:1px">WILKEM EDGE</div>
@@ -482,8 +496,7 @@ def statement_summary_email_html(tenant_name: str, statement: dict) -> str:
     </div>
 
     <p style="margin:0 0 10px;font-size:12px;color:#444">
-      The attached PDF shows the full transaction history behind this balance.
-      If you notice any discrepancy, please contact the management office.</p>
+      {coverage}</p>
     <p style="margin:0;font-size:12px">Thank you &mdash; <b>Wilkem Edge</b></p>
   </div>
 </div>"""
