@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Building2, DoorOpen, Search, User } from "lucide-react";
+import { Building2, DoorOpen, Search, User, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { useBuildings } from "@/hooks/useBuildings";
@@ -147,9 +147,10 @@ export default function GlobalSearch() {
   };
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="sm:relative">
       {expanded ? (
-        <div className="flex w-52 items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 shadow-xs transition-all sm:w-64">
+        // On a phone it covers the header; there is no room beside the buttons.
+        <div className="absolute inset-x-2 top-1/2 z-10 flex h-10 -translate-y-1/2 items-center gap-2 rounded-full border border-border bg-surface px-3.5 shadow-xs sm:static sm:h-auto sm:w-64 sm:translate-y-0 sm:py-2">
           <Search className="h-4 w-4 shrink-0 text-content-muted" />
           <input
             ref={inputRef}
@@ -162,11 +163,23 @@ export default function GlobalSearch() {
             }}
             onFocus={() => setOpen(true)}
             onKeyDown={onKeyDown}
-            className="w-full bg-transparent text-sm text-content placeholder:text-content-muted focus:outline-none"
+            className="w-full min-w-0 bg-transparent text-sm [&::-webkit-search-cancel-button]:hidden text-content placeholder:text-content-muted focus:outline-none"
           />
           <kbd className="hidden rounded bg-surface-sunk px-1.5 py-0.5 text-[10px] text-content-muted md:inline">
             ⌘K
           </kbd>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setOpen(false);
+              setExpanded(false);
+            }}
+            aria-label="Close search"
+            className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-content-muted sm:hidden"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       ) : (
         <button
@@ -180,7 +193,7 @@ export default function GlobalSearch() {
       )}
 
       {expanded && open && query.trim() && (
-        <div className="absolute right-0 top-full z-40 mt-2 max-h-80 w-72 overflow-y-auto rounded-xl border border-border bg-surface py-1.5 text-sm shadow-lg">
+        <div className="absolute inset-x-2 top-full z-40 mt-2 max-h-80 overflow-y-auto sm:left-auto sm:right-0 sm:w-72 rounded-xl border border-border bg-surface py-1.5 text-sm shadow-lg">
           {results.length === 0 ? (
             <div className="px-3.5 py-2.5 text-xs text-content-muted">No matches</div>
           ) : (

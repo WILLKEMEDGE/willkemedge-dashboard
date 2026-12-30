@@ -65,7 +65,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="rounded-md bg-ink-900 px-4 py-2 text-sm font-medium text-white"
+                className="rounded-md bg-ink-900 px-4 py-2 text-sm font-medium text-canvas"
               >
                 Try again
               </button>
@@ -97,7 +97,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             <button
               type="button"
               onClick={this.handleReload}
-              className="rounded-md bg-ink-900 px-4 py-2 text-sm font-medium text-white"
+              className="rounded-md bg-ink-900 px-4 py-2 text-sm font-medium text-canvas"
             >
               Reload
             </button>

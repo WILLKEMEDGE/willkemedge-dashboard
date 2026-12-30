@@ -70,8 +70,9 @@ const CHART_COLORS = [
 const GRID_STROKE = "rgba(128,132,150,0.15)";
 const AXIS_TICK = { fill: "rgb(140,144,158)", fontSize: 11 };
 const TOOLTIP_STYLE = {
-  background: "rgba(255,255,255,0.95)",
-  border: "1px solid rgba(0,0,0,0.06)",
+  background: "rgb(var(--surface))",
+  color: "rgb(var(--text-primary))",
+  border: "1px solid rgb(var(--border))",
   borderRadius: 12,
   fontSize: 12,
   boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
@@ -100,7 +101,7 @@ function ReportCard({ title, summary, exportBar, filters, children }: {
 }) {
   return (
     <Card variant="glass" padding="md" className="min-w-0">
-      <CardHeader>
+      <CardHeader className="flex-col sm:flex-row">
         <div className="min-w-0">
           <CardTitle>{title}</CardTitle>
           {summary && <div className="mt-1 text-xs text-ink-500">{summary}</div>}
@@ -134,7 +135,7 @@ export default function ReportsPage() {
           <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
             className={cn(
               "whitespace-nowrap rounded-md px-4 py-2 text-xs font-medium transition-all",
-              tab === t.key ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
+              tab === t.key ? "bg-ink-900 text-canvas shadow-float"
                            : "text-ink-600 hover:text-ink-900",
             )}>
             {t.label}

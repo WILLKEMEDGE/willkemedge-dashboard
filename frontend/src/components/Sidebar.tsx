@@ -80,7 +80,7 @@ export default function Sidebar() {
         <button
           type="button"
           aria-label="Close sidebar"
-          className="fixed inset-0 z-40 bg-ink-900/30 backdrop-blur-[2px]"
+          className="fixed inset-0 z-40 bg-neutral-950/50 backdrop-blur-[2px]"
           onClick={() => setPeek(false)}
         />
       )}

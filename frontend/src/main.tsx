@@ -10,6 +10,7 @@ import { AuthProvider } from "./hooks/useAuth";
 import { reloadOnMissingChunk } from "./lib/chunkReload";
 import { listenForInstallPrompt } from "./lib/install";
 import { initSentry } from "./lib/sentry";
+import { initTheme } from "./lib/theme";
 import "@fontsource-variable/inter";
 import "./index.css";
 
@@ -20,16 +21,8 @@ initSentry();
 listenForInstallPrompt();
 reloadOnMissingChunk();
 
-// Apply saved theme before first paint to avoid flash.
-try {
-  const saved = localStorage.getItem("willkemedge-theme");
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  if (saved === "dark" || (!saved && prefersDark)) {
-    document.documentElement.classList.add("dark");
-  }
-} catch {
-  // ignore
-}
+// Before first paint, to avoid a flash of the wrong theme.
+initTheme();
 
 // Any change that succeeds — a payment, credit, water reading, move-out,
 // manual income, deposit edit — can move the books. Rather than every mutation
@@ -62,7 +55,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <BrowserRouter>
           <AuthProvider>
             <App />
-            <Toaster position="top-right" />
+            <Toaster
+              position="top-right"
+              containerStyle={{ top: "max(1rem, env(safe-area-inset-top))" }}
+              toastOptions={{ style: { background: "rgb(var(--surface))", color: "rgb(var(--text-primary))" } }}
+            />
           </AuthProvider>
         </BrowserRouter>
       </QueryClientProvider>

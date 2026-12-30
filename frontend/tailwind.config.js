@@ -65,6 +65,8 @@ export default {
           vacant: withAlpha("--status-vacant"),
         },
       },
+      // A bare `border` or `divide-y` takes the theme's hairline, not a fixed light grey.
+      borderColor: { DEFAULT: "rgb(var(--border))" },
       fontFamily: {
         sans: [
           "Inter Variable",
