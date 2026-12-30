@@ -3,6 +3,7 @@ import {
   Bell,
   Building,
   Building2,
+  Bug,
   Calculator,
   CreditCard,
   DoorOpen,
@@ -42,6 +43,7 @@ export type ViewKey =
   | "reports"
   | "activity"
   | "users"
+  | "problems"
   | "settings";
 
 export interface NavItem {
@@ -73,6 +75,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "reports", to: "/reports", label: "Reports", icon: BarChart3, togglable: true, requires: F, description: "Statements and analytics" },
   { key: "activity", to: "/activity", label: "Activity Log", icon: History, togglable: false, requires: CAP.VIEW_ACTIVITY },
   { key: "users", to: "/users", label: "Users", icon: UserCog, togglable: false, requires: CAP.MANAGE_USERS },
+  { key: "problems", to: "/problems", label: "Problem Reports", icon: Bug, togglable: false, requires: CAP.REPORT_PROBLEMS },
   { key: "settings", to: "/settings", label: "Settings", icon: Settings, togglable: false },
 ];
 
@@ -183,7 +186,7 @@ export const NAV_TREE: NavNode[] = [
   },
   {
     kind: "group", id: "admin", label: "Administration", icon: ShieldCheck,
-    children: [page("users"), page("activity"), page("settings")],
+    children: [page("users"), page("activity"), page("problems"), page("settings")],
   },
 ];
 

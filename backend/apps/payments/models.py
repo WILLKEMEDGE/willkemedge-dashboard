@@ -679,6 +679,31 @@ class TenantNotification(models.Model):
         return f"{self.get_channel_display()} → {self.tenant} ({self.status})"
 
 
+class MessagingSwitch(models.Model):
+    """The director's on/off for one channel, set in Settings.
+
+    One half of the decision to send: see ``messaging_switches`` for the other
+    half and the rule that joins them. No row means off.
+    """
+
+    class Channel(models.TextChoices):
+        SMS = "sms", "SMS"
+        EMAIL = "email", "Email"
+
+    channel = models.CharField(max_length=10, choices=Channel.choices, unique=True)
+    is_on = models.BooleanField(default=False)
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+    )
+    changed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "payments_messaging_switch"
+
+    def __str__(self) -> str:
+        return f"{self.get_channel_display()}: {'on' if self.is_on else 'off'}"
+
+
 # ---------------------------------------------------------------------------
 # Tenant credits and refunds
 # ---------------------------------------------------------------------------

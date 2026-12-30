@@ -21,6 +21,7 @@ import {
   THead,
   TR,
 } from "@/components/ui";
+import { MessagingSwitchesCard } from "@/components/MessagingSwitches";
 import SmsBalanceCard from "@/components/SmsBalanceCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
@@ -309,6 +310,8 @@ export default function SettingsPage() {
           )}
         </Card>
       </div>
+
+      {can(user, CAP.MANAGE_MESSAGING) && <MessagingSwitchesCard />}
 
       {/* SMS wallet — read-only balance + M-Pesa top-up details */}
       <SmsBalanceCard />

@@ -18,6 +18,7 @@ import NotFoundPage from "@/pages/NotFoundPage";
 import NotificationsPage from "@/pages/NotificationsPage";
 import PasswordResetPage from "@/pages/PasswordResetPage";
 import PasswordResetConfirmPage from "@/pages/PasswordResetConfirmPage";
+import ProblemReportsPage from "@/pages/ProblemReportsPage";
 import PaymentsPage from "@/pages/PaymentsPage";
 import ReconciliationPage from "@/pages/ReconciliationPage";
 import ReportsPage from "@/pages/ReportsPage";
@@ -69,6 +70,7 @@ export default function App() {
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/activity" element={<ActivityPage />} />
         <Route path="/users" element={<UsersPage />} />
+        <Route path="/problems" element={<ProblemReportsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
 
