@@ -54,6 +54,7 @@ def _notify_tenant_payment(tenant, amount, reference: str, payment_date) -> None
     """
     from django.conf import settings
 
+    from . import messaging_switches
     from .notifications import (
         payment_sms_message,
         payment_statement_email_html,
@@ -88,7 +89,7 @@ def _notify_tenant_payment(tenant, amount, reference: str, payment_date) -> None
     msg = payment_sms_message(tenant.full_name, amount, unit_label, reference, statement)
     send_sms(tenant.phone, msg)
 
-    if tenant.email and getattr(settings, "TENANT_EMAIL_ENABLED", False):
+    if tenant.email and messaging_switches.can_send(messaging_switches.EMAIL):
         html = payment_statement_email_html(tenant.full_name, amount, reference, statement)
         attachments = []
         pdf = render_to_pdf("payments/statement_pdf.html", statement)

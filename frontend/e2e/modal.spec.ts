@@ -12,7 +12,7 @@ import { hasNoHorizontalScroll, mockApi, seedAuth } from "./helpers";
  */
 const OWNER = {
   id: 1, email: "owner@wilkem.test", username: "owner", first_name: "Wilson",
-  last_name: "Osoro", role: "owner", capabilities: ["view_finance","record_money","forgive_money","view_property","manage_property","record_water","log_maintenance","send_messages","view_activity","manage_users"],
+  last_name: "Osoro", role: "owner", capabilities: ["view_finance","record_money","forgive_money","view_property","manage_property","record_water","log_maintenance","send_messages","view_activity","manage_users", "manage_messaging", "report_problems"],
 };
 
 test.beforeEach(async ({ page }) => {

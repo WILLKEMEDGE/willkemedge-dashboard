@@ -15,6 +15,7 @@ tells you whether the sender ID is live.
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
+from apps.payments import messaging_switches
 from apps.payments.notifications import at_delivery_error, send_sms, to_intl_phone
 
 DEFAULT_MESSAGE = (
@@ -69,6 +70,10 @@ class Command(BaseCommand):
             return
         if opts["check_only"]:
             self.stdout.write("\n--check-only set; no message sent.")
+            return
+
+        if reason := messaging_switches.blocked_reason(messaging_switches.SMS):
+            self.stderr.write(self.style.ERROR(f"{reason} — nothing will be sent."))
             return
 
         self.stdout.write("\nSending…")

@@ -30,10 +30,13 @@ class Cap:
     SEND_MESSAGES = "send_messages"        # SMS reminders, emailed statements
     VIEW_ACTIVITY = "view_activity"        # the activity log
     MANAGE_USERS = "manage_users"          # invite, change roles, switch accounts off
+    MANAGE_MESSAGING = "manage_messaging"  # turn SMS and tenant email on or off
+    REPORT_PROBLEMS = "report_problems"    # tell the superadmin something is wrong
 
     ALL = frozenset({
         VIEW_FINANCE, RECORD_MONEY, FORGIVE_MONEY, VIEW_PROPERTY, MANAGE_PROPERTY,
         RECORD_WATER, LOG_MAINTENANCE, SEND_MESSAGES, VIEW_ACTIVITY, MANAGE_USERS,
+        MANAGE_MESSAGING, REPORT_PROBLEMS,
     })
 
 
@@ -61,6 +64,7 @@ REQUIRES: dict[str, frozenset[str]] = {
     Cap.RECORD_MONEY: frozenset({Cap.VIEW_FINANCE}),
     Cap.FORGIVE_MONEY: frozenset({Cap.VIEW_FINANCE}),
     Cap.SEND_MESSAGES: frozenset({Cap.VIEW_FINANCE}),
+    Cap.MANAGE_MESSAGING: frozenset({Cap.VIEW_FINANCE}),
     Cap.MANAGE_PROPERTY: frozenset({Cap.VIEW_PROPERTY}),
     Cap.RECORD_WATER: frozenset({Cap.VIEW_PROPERTY}),
     Cap.LOG_MAINTENANCE: frozenset({Cap.VIEW_PROPERTY}),
@@ -85,8 +89,11 @@ PERMISSIONS: list[tuple[str, str, str, str]] = [
     (Cap.RECORD_WATER, "Water", "Record meter readings", "Capture water readings."),
     (Cap.LOG_MAINTENANCE, "Maintenance", "Log maintenance", "Raise and update maintenance requests."),
     (Cap.SEND_MESSAGES, "Messages", "Send messages", "SMS reminders and emailed statements."),
+    (Cap.MANAGE_MESSAGING, "Messages", "Turn messages on or off",
+     "Switch SMS and tenant email on or off for everyone."),
     (Cap.VIEW_ACTIVITY, "Activity", "See the activity log", "Who did what, and when."),
     (Cap.MANAGE_USERS, "Users", "Manage users", "Invite people, change their access, switch accounts off."),
+    (Cap.REPORT_PROBLEMS, "Support", "Report problems", "Tell the superadmin when something is wrong."),
 ]
 LABELS = {cap: label for cap, _area, label, _hint in PERMISSIONS}
 
@@ -176,7 +183,10 @@ RULES: list[tuple[re.Pattern, object, object]] = [(re.compile(p), r, w) for p, r
     # Meter readings: the caretaker's job, and the accountant's.
     (r"^utility-charges/(reading|previous-reading)/", Cap.RECORD_WATER, Cap.RECORD_WATER),
     (r"^utility-charges/$", (Cap.VIEW_FINANCE, Cap.RECORD_WATER), Cap.RECORD_MONEY),
+    (r"^notifications/switches/", Cap.VIEW_FINANCE, Cap.MANAGE_MESSAGING),
     (r"^notifications/", Cap.VIEW_FINANCE, Cap.SEND_MESSAGES),
+    # Reading narrows to one's own reports in the view; only the superadmin triages.
+    (r"^problem-reports/", Cap.REPORT_PROBLEMS, Cap.REPORT_PROBLEMS),
     # Downloading a report is reading it, though the browser POSTs the table.
     (r"^reports/export/", Cap.VIEW_FINANCE, Cap.VIEW_FINANCE),
     # Everything else is money: read to look, record to change.
@@ -214,6 +224,8 @@ REFUSALS = {
     Cap.SEND_MESSAGES: "Your role can't send messages or statements.",
     Cap.VIEW_ACTIVITY: "Your role doesn't include the activity log.",
     Cap.MANAGE_USERS: "Only the owner or the superadmin can manage users.",
+    Cap.MANAGE_MESSAGING: "Your role can't turn SMS or email on or off.",
+    Cap.REPORT_PROBLEMS: "Your role doesn't include problem reports.",
 }
 
 

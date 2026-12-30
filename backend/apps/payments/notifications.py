@@ -18,6 +18,8 @@ from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
 from django.utils.html import escape
 
+from . import messaging_switches
+
 logger = logging.getLogger(__name__)
 
 
@@ -122,8 +124,8 @@ def send_sms(phone: str, message: str) -> dict | None:
     """
     import httpx
 
-    if not getattr(settings, "SMS_ENABLED", False):
-        logger.warning("SMS skipped (SMS_ENABLED is off): %d-char message suppressed", len(message or ""))
+    if reason := messaging_switches.blocked_reason(messaging_switches.SMS):
+        logger.warning("SMS skipped (%s): %d-char message suppressed", reason, len(message or ""))
         return None
 
     api_key = getattr(settings, "AT_API_KEY", "")
@@ -306,13 +308,13 @@ def send_email(
     the outcome need to tell those apart — without it, an unconfigured mailbox
     logs every statement as delivered.
     """
-    # Backstop for TENANT_EMAIL_ENABLED: whatever path got here, an address on
-    # a tenant record is not mailed while tenant email is switched off.
-    if not getattr(settings, "TENANT_EMAIL_ENABLED", False):
+    # Backstop for the tenant-email switches: whatever path got here, an address
+    # on a tenant record is not mailed while tenant email is switched off.
+    if reason := messaging_switches.blocked_reason(messaging_switches.EMAIL):
         from apps.tenants.models import Tenant
 
         if to_email and Tenant.objects.filter(email__iexact=to_email.strip()).exists():
-            logger.warning("Email skipped (TENANT_EMAIL_ENABLED is off): tenant recipient suppressed")
+            logger.warning("Email skipped (%s): tenant recipient suppressed", reason)
             return False
 
     from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "wilkem.ventures@gmail.com")

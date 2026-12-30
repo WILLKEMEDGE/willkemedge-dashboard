@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from apps.tenants.models import Tenant
 
+from . import messaging_switches
 from .models import NotificationChannel, NotificationStatus, TenantNotification
 from .notifications import at_delivery_error, custom_email_html, send_email, send_sms
 
@@ -119,11 +120,11 @@ def dispatch_notification(
     # it never reads as delivered.
     sms_wanted = notification.channel in (NotificationChannel.SMS, NotificationChannel.BOTH)
     email_wanted = notification.channel in (NotificationChannel.EMAIL, NotificationChannel.BOTH)
-    sms_on = bool(getattr(settings, "SMS_ENABLED", False))
-    email_on = bool(getattr(settings, "TENANT_EMAIL_ENABLED", False))
+    sms_on = messaging_switches.can_send(messaging_switches.SMS)
+    email_on = messaging_switches.can_send(messaging_switches.EMAIL)
     if not ((sms_wanted and sms_on) or (email_wanted and email_on)):
         logger.info(
-            "Notification %s suppressed for tenant %s: SMS_ENABLED/TENANT_EMAIL_ENABLED off",
+            "Notification %s suppressed for tenant %s: channel switched off",
             notification.id, tenant.id,
         )
         notification.status = NotificationStatus.PENDING
@@ -156,7 +157,9 @@ def dispatch_notification(
                     custom_email_html(rendered_subject, rendered_body),
                     text_content=rendered_body,
                 )
-            elif notification.channel == NotificationChannel.EMAIL:
+            elif not (sms_wanted and sms_on):
+                # Email was the only way this could have reached them: with
+                # SMS switched off, an SMS + Email message is email-only too.
                 raise ValueError("Tenant has no email address on file")
     except Exception as exc:
         error = str(exc)[:500]
