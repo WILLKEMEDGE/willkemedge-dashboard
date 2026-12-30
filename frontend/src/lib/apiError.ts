@@ -41,6 +41,10 @@ export function getErrorMessage(err: unknown, fallback = "Something went wrong. 
       if (field) return field;
     }
 
+    if (!err.response && typeof navigator !== "undefined" && navigator.onLine === false) {
+      return "You're offline. Reconnect and try again.";
+    }
+
     if (err.code === "ECONNABORTED") {
       return "The request timed out. Please check your connection and try again.";
     }

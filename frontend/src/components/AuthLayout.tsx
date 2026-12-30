@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -9,6 +10,7 @@ import ErrorBoundary from "./ErrorBoundary";
 import GlobalSearch from "./GlobalSearch";
 import MobileNav from "./MobileNav";
 import NotificationBell from "./NotificationBell";
+import PageLoading from "./PageLoading";
 import QuickActions from "./QuickActions";
 import Sidebar from "./Sidebar";
 
@@ -67,7 +69,10 @@ export default function AuthLayout() {
               {/* Keyed by path so a render error in one page is cleared on
                   navigation and never blanks the whole shell. */}
               <ErrorBoundary inline key={location.pathname}>
-                <Outlet />
+                {/* Here, not only at the root, so the menu stays put while a page loads. */}
+                <Suspense fallback={<PageLoading />}>
+                  <Outlet />
+                </Suspense>
               </ErrorBoundary>
             </div>
           </main>

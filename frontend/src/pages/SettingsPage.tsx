@@ -21,6 +21,7 @@ import {
   THead,
   TR,
 } from "@/components/ui";
+import InstallAppCard from "@/components/InstallAppCard";
 import { MessagingSwitchesCard } from "@/components/MessagingSwitches";
 import SmsBalanceCard from "@/components/SmsBalanceCard";
 import { useAuth } from "@/hooks/useAuth";
@@ -234,6 +235,8 @@ export default function SettingsPage() {
           </div>
         )}
       </Card>
+
+      <InstallAppCard />
 
       {/* Account info + Change password */}
       <div className="grid gap-4 lg:grid-cols-2">

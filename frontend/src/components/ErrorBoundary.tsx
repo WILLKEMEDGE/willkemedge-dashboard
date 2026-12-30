@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
+import { isChunkError } from "@/lib/chunkReload";
+
 interface Props {
   children: ReactNode;
   /**
@@ -36,6 +38,8 @@ export default class ErrorBoundary extends Component<Props, State> {
   };
 
   handleReset = (): void => {
+    // React remembers a failed page download, so only a reload can retry it.
+    if (isChunkError(this.state.error)) return this.handleReload();
     this.setState({ error: null });
     this.props.onReset?.();
   };

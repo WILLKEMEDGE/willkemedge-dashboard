@@ -7,11 +7,18 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AuthProvider } from "./hooks/useAuth";
+import { reloadOnMissingChunk } from "./lib/chunkReload";
+import { listenForInstallPrompt } from "./lib/install";
 import { initSentry } from "./lib/sentry";
+import "@fontsource-variable/inter";
 import "./index.css";
 
 // Initialise error monitoring before anything renders (no-op without DSN).
 initSentry();
+
+// Both events can fire before React mounts, so listen from the start.
+listenForInstallPrompt();
+reloadOnMissingChunk();
 
 // Apply saved theme before first paint to avoid flash.
 try {
@@ -42,6 +49,9 @@ const queryClient: QueryClient = new QueryClient({
       refetchOnWindowFocus: false,
       retry: 1,
     },
+    // By default a change made offline is held and sent on reconnect. That must
+    // never happen to a payment or refund: fail now, while the person can see it.
+    mutations: { networkMode: "always" },
   },
 });
 
