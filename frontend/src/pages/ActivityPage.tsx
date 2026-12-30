@@ -89,7 +89,7 @@ function Entry({ group }: { group: ActivityGroup }) {
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800 dark:text-teal-500"
+            className="-mb-2 -mt-0.5 inline-flex items-center gap-1 py-2 text-xs font-medium text-teal-700 hover:text-teal-800 dark:text-teal-500"
           >
             {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
             {open ? "Hide details" : details.length ? `Details (${details.length + 1})` : "Details"}

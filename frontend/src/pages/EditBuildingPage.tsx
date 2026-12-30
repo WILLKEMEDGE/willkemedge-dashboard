@@ -104,7 +104,7 @@ export default function EditBuildingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to={BACK_TO} className="mb-2 inline-flex items-center gap-1 text-sm text-content-muted hover:text-content">
+        <Link to={BACK_TO} className="-mt-2 inline-flex min-h-9 items-center gap-1 text-sm text-content-muted hover:text-content">
           <ArrowLeft className="h-4 w-4" /> Back to Buildings
         </Link>
         <PageHeader className="mb-0" eyebrow="Edit building" title={building.name} />

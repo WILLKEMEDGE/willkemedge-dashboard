@@ -271,7 +271,7 @@ export default function NotificationsPage() {
                   className={cn(
                     "rounded-md p-4 text-left transition-all",
                     active
-                      ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
+                      ? "bg-ink-900 text-canvas shadow-float"
                       : "glass text-ink-700 hover:shadow-float"
                   )}
                 >
@@ -311,7 +311,7 @@ export default function NotificationsPage() {
                   className={cn(
                     "rounded-md p-3 text-left transition-all",
                     active
-                      ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
+                      ? "bg-ink-900 text-canvas shadow-float"
                       : "glass text-ink-700 hover:shadow-float"
                   )}
                 >
@@ -369,14 +369,14 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedTenantIds(tenants?.map((t) => t.id) ?? [])}
-                className="text-[11px] font-medium text-sage-700 underline-offset-2 hover:underline dark:text-sage-400"
+                className="-my-2 px-1 py-2 text-xs font-medium text-sage-700 underline-offset-2 hover:underline dark:text-sage-400"
               >
                 Select all
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedTenantIds([])}
-                className="text-[11px] font-medium text-ink-500 underline-offset-2 hover:underline"
+                className="-my-2 px-1 py-2 text-xs font-medium text-ink-500 underline-offset-2 hover:underline"
               >
                 Clear
               </button>
@@ -398,7 +398,7 @@ export default function NotificationsPage() {
                   onClick={() => setChannel(opt.value)}
                   className={cn(
                     "flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
-                    active ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas" : "glass text-ink-700"
+                    active ? "bg-ink-900 text-canvas shadow-float" : "glass text-ink-700"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />

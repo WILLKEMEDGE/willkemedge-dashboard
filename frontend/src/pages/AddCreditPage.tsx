@@ -138,7 +138,7 @@ export default function AddCreditPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to={backTo} className="mb-2 inline-flex items-center gap-1 text-sm text-content-muted hover:text-content">
+        <Link to={backTo} className="-mt-2 inline-flex min-h-9 items-center gap-1 text-sm text-content-muted hover:text-content">
           <ArrowLeft className="h-4 w-4" /> Back to {tenant.full_name}
         </Link>
         <PageHeader

@@ -282,13 +282,35 @@ export default function TenantDetailPage() {
   const canMoveInAgain = tenant.status === "moved_out"
     && !tenancies.some((t) => t.status === "active" || t.status === "notice_given");
 
+  // The void modal takes a full Payment; history rows carry only part of one.
+  const voidPayment = (p: (typeof paymentRows)[number]) => setVoidTarget({
+    id: p.id,
+    tenant: tenant.id,
+    tenant_name: tenant.full_name,
+    unit_label: tenant.unit_label,
+    building_name: tenant.building_name,
+    amount: p.amount,
+    payment_date: p.payment_date,
+    period_month: p.period_month,
+    period_year: p.period_year,
+    source: p.source,
+    source_display: p.source,
+    payment_type: "",
+    reference: p.reference,
+    notes: "",
+    is_void: false,
+    voided_at: null,
+    void_reason: "",
+    created_at: "",
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <button
             onClick={() => navigate(-1)}
-            className="mb-2 inline-flex items-center gap-1 text-sm text-content-muted hover:text-content"
+            className="-mt-2 inline-flex min-h-9 items-center gap-1 text-sm text-content-muted hover:text-content"
           >
             <ArrowLeft className="h-4 w-4" /> Back
           </button>
@@ -613,11 +635,11 @@ export default function TenantDetailPage() {
           {canManageCredit && (
             <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
               {refundable > 0 && (
-                <Link to={`/tenants/${id}/credits/refund`} className="inline-flex items-center gap-1 text-teal-700 hover:underline">
+                <Link to={`/tenants/${id}/credits/refund`} className="-my-2 inline-flex items-center gap-1 py-2 text-teal-700 hover:underline">
                   <Send className="h-3 w-3" /> Refund Credit
                 </Link>
               )}
-              <a href="#credit-history" className="inline-flex items-center gap-1 text-teal-700 hover:underline">
+              <a href="#credit-history" className="-my-2 inline-flex items-center gap-1 py-2 text-teal-700 hover:underline">
                 <History className="h-3 w-3" /> Credit History
               </a>
             </div>
@@ -678,6 +700,8 @@ export default function TenantDetailPage() {
           )}
         </div>
         {paymentRows.length ? (
+          <>
+          <div className="hidden md:block">
           <Table minWidth={720}>
             <THead>
               <TR>
@@ -717,26 +741,7 @@ export default function TenantDetailPage() {
                       {!p.is_void && (
                         <button
                           type="button"
-                          onClick={() => setVoidTarget({
-                            id: p.id,
-                            tenant: tenant.id,
-                            tenant_name: tenant.full_name,
-                            unit_label: tenant.unit_label,
-                            building_name: tenant.building_name,
-                            amount: p.amount,
-                            payment_date: p.payment_date,
-                            period_month: p.period_month,
-                            period_year: p.period_year,
-                            source: p.source,
-                            source_display: p.source,
-                            payment_type: "",
-                            reference: p.reference,
-                            notes: "",
-                            is_void: false,
-                            voided_at: null,
-                            void_reason: "",
-                            created_at: "",
-                          })}
+                          onClick={() => voidPayment(p)}
                           className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-xs font-medium text-ink-500 transition-colors hover:bg-danger-soft hover:text-danger"
                           title="Void this payment"
                           aria-label={`Void payment of KES ${p.amount} on ${toDayFirst(p.payment_date)}`}
@@ -750,6 +755,47 @@ export default function TenantDetailPage() {
               ))}
             </TBody>
           </Table>
+          </div>
+          {/* Phones: one card per payment, so the amount is never off-screen. */}
+          <ul className="divide-y divide-hairline md:hidden">
+            {paymentRows.map((p) => (
+              <li key={p.id} className="px-4 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-content">{toDayFirst(p.payment_date)}</p>
+                    <p className="text-xs text-content-muted">For {p.period_month}/{p.period_year}</p>
+                  </div>
+                  <p
+                    className={cn(
+                      "shrink-0 text-sm font-semibold tabular-nums",
+                      p.is_void ? "text-content-muted line-through" : "text-content",
+                    )}
+                  >
+                    {KES(p.amount)}
+                  </p>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <Badge tone="neutral">{p.source || "—"}</Badge>
+                  <span className="min-w-0 truncate font-mono text-xs text-content-muted">{p.reference || "—"}</span>
+                  {p.is_void && <Badge tone="unpaid" title={p.void_reason || undefined}>Void</Badge>}
+                  {canManageCredit && !p.is_void && (
+                    <button
+                      type="button"
+                      onClick={() => voidPayment(p)}
+                      className="ml-auto inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-xs font-medium text-ink-500 transition-colors hover:bg-danger-soft hover:text-danger"
+                      aria-label={`Void payment of KES ${p.amount} on ${toDayFirst(p.payment_date)}`}
+                    >
+                      <Undo2 className="h-3.5 w-3.5" /> Void
+                    </button>
+                  )}
+                </div>
+                {p.is_void && p.void_reason && (
+                  <p className="mt-1 text-xs text-content-muted">{p.void_reason}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+          </>
         ) : (
           <p className="px-5 py-6 text-sm text-content-muted">
             {allPayments.length
@@ -801,6 +847,8 @@ export default function TenantDetailPage() {
           )}
         </div>
         {rollRows.length ? (
+          <>
+          <div className="hidden md:block">
           <Table minWidth={940}>
             <THead>
               <TR>
@@ -855,6 +903,45 @@ export default function TenantDetailPage() {
               })}
             </TBody>
           </Table>
+          </div>
+          {/* Phones: one card per month, balance up top where it is seen first. */}
+          <ul className="divide-y divide-hairline md:hidden">
+            {rollRows.map((m) => {
+              const balance = Number(m.balance);
+              const lines: [string, string, string?][] = [
+                ["Arrears b/f", KES(m.brought_forward)],
+                ["Rent", KES(m.rent)],
+                ...(showVat ? [["16% VAT", Number(m.vat) ? KES(m.vat) : "—"] as [string, string]] : []),
+                ["Other charges", Number(m.other_charges) ? KES(m.other_charges) : "—"],
+                ...(showRefunds ? [["Refunds", Number(m.refunds ?? 0) ? KES(m.refunds) : "—"] as [string, string]] : []),
+                ["Total due", KES(m.total_due)],
+                ["Payment made", KES(m.paid), "text-sage-600"],
+                ...(showCredits ? [["Credits", Number(m.credits ?? 0) ? KES(m.credits) : "—", "text-sage-600"] as [string, string, string]] : []),
+              ];
+              return (
+                <li key={m.period} className="px-4 py-3">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-sm font-medium text-content">{m.label}</p>
+                    <p className={cn(
+                      "text-sm font-semibold tabular-nums",
+                      balance > 0 ? "text-orange-600" : "text-sage-600",
+                    )}>
+                      {formatBalanceKES(balance)}
+                    </p>
+                  </div>
+                  <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                    {lines.map(([label, value, tone]) => (
+                      <div key={label} className="flex justify-between gap-2">
+                        <dt className="text-content-muted">{label}</dt>
+                        <dd className={cn("tabular-nums", tone ?? "text-content")}>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              );
+            })}
+          </ul>
+          </>
         ) : ledger.length ? (
           <p className="px-5 py-6 text-sm text-content-muted">
             No rent-roll rows in this period.{" "}

@@ -277,7 +277,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setAllAlertsOpen(true)}
-                className="whitespace-nowrap text-sm font-medium text-teal-700 transition-colors hover:text-teal-800"
+                className="-my-2 whitespace-nowrap py-2 text-sm font-medium text-teal-700 transition-colors hover:text-teal-800"
               >
                 View all →
               </button>
@@ -331,7 +331,7 @@ export default function DashboardPage() {
             <h2 className="text-lg font-semibold text-content">Recent payments</h2>
             <Link
               to="/payments"
-              className="text-sm font-medium text-teal-700 transition-colors hover:text-teal-800"
+              className="-my-2 py-2 text-sm font-medium text-teal-700 transition-colors hover:text-teal-800"
             >
               All payments →
             </Link>
@@ -427,7 +427,7 @@ export default function DashboardPage() {
             </div>
             <Link
               to="/buildings"
-              className="text-sm font-medium text-teal-700 transition-colors hover:text-teal-800"
+              className="-my-2 py-2 text-sm font-medium text-teal-700 transition-colors hover:text-teal-800"
             >
               Manage →
             </Link>

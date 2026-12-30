@@ -47,7 +47,7 @@ export default function MobileNav() {
         className={({ isActive }) =>
           cn(
             "flex min-h-[44px] items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
-            isActive ? "bg-ink-900 text-white shadow-float dark:bg-ink-100 dark:text-canvas" : "bg-surface-sunk text-content hover:bg-hover"
+            isActive ? "bg-ink-900 text-canvas shadow-float" : "bg-surface-sunk text-content hover:bg-hover"
           )
         }
       >
@@ -102,7 +102,7 @@ export default function MobileNav() {
                         className={cn(
                           "flex min-h-[44px] items-center rounded-md px-2.5 text-[13px] leading-tight transition-colors",
                           childActive
-                            ? "bg-ink-900 font-medium text-white dark:bg-ink-100 dark:text-canvas"
+                            ? "bg-ink-900 font-medium text-canvas"
                             : "text-content-secondary hover:bg-hover hover:text-content"
                         )}
                       >
@@ -126,17 +126,17 @@ export default function MobileNav() {
       {/* Bottom tab bar (mobile only) */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-3 bottom-3 z-40 md:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 short:bottom-1.5 md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="glass-strong flex items-center justify-around rounded-xl px-2 py-2 ring-1 ring-ochre-500/15">
+        <div className="glass-strong flex items-center justify-around rounded-xl px-2 py-2 ring-1 ring-ochre-500/15 short:py-1">
           {primaryItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
                 cn(
-                  "flex min-w-[56px] flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-[10px] font-medium transition-all",
+                  "flex min-w-[56px] flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-[11px] font-medium transition-all short:flex-row short:gap-1.5 short:py-0.5 short:text-xs",
                   isActive ? "text-ink-900" : "text-ink-500"
                 )
               }
@@ -145,8 +145,8 @@ export default function MobileNav() {
                 <>
                   <span
                     className={cn(
-                      "flex h-9 w-9 items-center justify-center rounded-md transition-all",
-                      isActive ? "bg-ink-900 text-white shadow-float" : "bg-transparent"
+                      "flex h-9 w-9 items-center justify-center rounded-md transition-all short:h-7 short:w-7",
+                      isActive ? "bg-ink-900 text-canvas shadow-float" : "bg-transparent"
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -161,7 +161,7 @@ export default function MobileNav() {
             type="button"
             onClick={() => setOpen(true)}
             className={cn(
-              "flex min-w-[56px] flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-[10px] font-medium transition-all",
+              "flex min-w-[56px] flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-[11px] font-medium transition-all short:flex-row short:gap-1.5 short:py-0.5 short:text-xs",
               menuActive ? "text-ink-900" : "text-ink-500"
             )}
             aria-label="Menu"
@@ -170,8 +170,8 @@ export default function MobileNav() {
           >
             <span
               className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-md transition-all",
-                menuActive ? "bg-ink-900 text-white shadow-float" : ""
+                "flex h-9 w-9 items-center justify-center rounded-md transition-all short:h-7 short:w-7",
+                menuActive ? "bg-ink-900 text-canvas shadow-float" : ""
               )}
             >
               <Menu className="h-4 w-4" />

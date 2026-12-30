@@ -9,6 +9,7 @@ import {
   Badge, Card, CardHeader, CardTitle,
   EmptyState, ErrorState, PageHeader, Skeleton,
 } from "@/components/ui";
+import { useActiveTabInView } from "@/hooks/useActiveTabInView";
 import {
   TENANT_STATUS_OPTIONS, fmtDate, kes, monthName, selectCls, useRowSearch, type Col,
 } from "@/features/reports/reportFormat";
@@ -123,18 +124,19 @@ export default function ReportsPage() {
     next.set("tab", key);
     setParams(next, { replace: true });
   };
+  const tabStrip = useActiveTabInView<HTMLDivElement>(tab);
 
   return (
     <div className="min-w-0 space-y-6">
       <PageHeader eyebrow="Analytics" title="Reports"
         description="Live figures from the books — filter any report by month, building or tenant, and export it as CSV or PDF." />
 
-      <div className="glass -mx-1 flex gap-1 overflow-x-auto rounded-xl p-1" role="tablist">
+      <div ref={tabStrip} className="glass -mx-1 flex gap-1 overflow-x-auto rounded-xl p-1" role="tablist">
         {TABS.map((t) => (
           <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
             className={cn(
               "whitespace-nowrap rounded-md px-4 py-2 text-xs font-medium transition-all",
-              tab === t.key ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
+              tab === t.key ? "bg-ink-900 text-canvas shadow-float"
                            : "text-ink-600 hover:text-ink-900",
             )}>
             {t.label}

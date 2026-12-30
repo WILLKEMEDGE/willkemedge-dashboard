@@ -460,7 +460,7 @@ function BuildingCard({ building }: { building: Building & { units?: Unit[] } })
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-hairline px-5 py-3">
           <Link
             to={`/units?building=${building.id}`}
-            className="inline-flex items-center gap-1 rounded-md text-xs font-medium text-content-secondary transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="-my-2 inline-flex items-center gap-1 rounded-md py-2 text-xs font-medium text-content-secondary transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             View units <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>

@@ -46,7 +46,7 @@ export function DepositSettlementLinks({ tenantId }: { tenantId: number | string
     if (!preview.can_settle || Number(preview.deposit_held) <= 0) return null;
     return (
       <div className="mt-2 text-xs">
-        <Link to={`/tenants/${tenantId}/deposit/settle`} className="inline-flex items-center gap-1 text-teal-700 hover:underline">
+        <Link to={`/tenants/${tenantId}/deposit/settle`} className="-my-2 inline-flex items-center gap-1 py-2 text-teal-700 hover:underline">
           <Wallet className="h-3 w-3" /> Settle Deposit
         </Link>
       </div>
@@ -62,11 +62,11 @@ export function DepositSettlementLinks({ tenantId }: { tenantId: number | string
           : `${KES(settlement.refund_amount)} ${settlement.refund_status === "sent" ? "refunded" : "to refund"}`}
       </p>
       <div className="flex flex-wrap gap-x-3 gap-y-1">
-        <button type="button" onClick={() => void downloadStatement(settlement)} className="inline-flex items-center gap-1 text-teal-700 hover:underline">
+        <button type="button" onClick={() => void downloadStatement(settlement)} className="-my-2 inline-flex items-center gap-1 py-2 text-teal-700 hover:underline">
           <FileDown className="h-3 w-3" /> Statement
         </button>
         {settlement.refund_status === "to_send" && (
-          <button type="button" onClick={() => setMarking(true)} className="inline-flex items-center gap-1 text-teal-700 hover:underline">
+          <button type="button" onClick={() => setMarking(true)} className="-my-2 inline-flex items-center gap-1 py-2 text-teal-700 hover:underline">
             <Send className="h-3 w-3" /> Mark Refund Sent
           </button>
         )}

@@ -9,6 +9,11 @@ export default {
   darkMode: "class",
   theme: {
     extend: {
+      screens: {
+        /* Phones held sideways: little height, so the bottom tab bar must
+           shrink. Below md only — that is the only width with the tab bar. */
+        short: { raw: "(max-width: 767px) and (max-height: 500px)" },
+      },
       colors: {
         /* ── Semantic surface / text tokens ──────────────────────────── */
         app: withAlpha("--app"),

@@ -68,7 +68,7 @@ export default function BuildingDetailPage() {
         <div>
           <button
             onClick={() => navigate("/buildings")}
-            className="mb-2 inline-flex items-center gap-1 text-sm text-content-muted hover:text-content"
+            className="-mt-2 inline-flex min-h-9 items-center gap-1 text-sm text-content-muted hover:text-content"
           >
             <ArrowLeft className="h-4 w-4" /> All properties
           </button>

@@ -373,7 +373,7 @@ export default function PaymentsPage() {
                 className={cn(
                   "rounded-full px-3 py-1.5 text-xs font-medium transition-all",
                   active
-                    ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
+                    ? "bg-ink-900 text-canvas shadow-float"
                     : "glass text-ink-700"
                 )}
               >
@@ -408,7 +408,7 @@ export default function PaymentsPage() {
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
             showVoided
-              ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
+              ? "bg-ink-900 text-canvas shadow-float"
               : "glass text-ink-700"
           )}
           title="Show payments that have been voided"
@@ -567,7 +567,7 @@ export default function PaymentsPage() {
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                       <SourceChip source={p.source} label={p.source_display} />
                       <p className="text-[11px] text-ink-400">{toDayFirst(p.payment_date)}</p>
-                      <div className="flex items-center gap-3">
+                      <div className="-mr-2 flex items-center gap-1">
                         {p.transaction_id && (
                           <button
                             onClick={(e) => {
@@ -575,7 +575,7 @@ export default function PaymentsPage() {
                               handleDownloadReceipt(p.transaction_id!);
                             }}
 
-                            className="flex items-center gap-1 text-[11px] text-sage-600 font-medium"
+                            className="flex min-h-9 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors text-sage-600 hover:bg-sage-50"
                           >
                             <FileText className="h-3 w-3" /> Receipt
                           </button>
@@ -586,7 +586,7 @@ export default function PaymentsPage() {
                             handleResendReceipt(p.id);
                           }}
                           disabled={resendReceipt.isPending}
-                          className="flex items-center gap-1 text-[11px] text-sage-600 font-medium disabled:opacity-40"
+                          className="flex min-h-9 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors text-sage-600 hover:bg-sage-50 disabled:opacity-40"
                         >
                           <Mail className="h-3 w-3" /> Resend
                         </button>
@@ -596,7 +596,7 @@ export default function PaymentsPage() {
                               e.stopPropagation();
                               setVoidTarget(p);
                             }}
-                            className="flex items-center gap-1 text-[11px] font-medium text-danger"
+                            className="flex min-h-9 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors text-danger hover:bg-danger-soft"
                           >
                             <Undo2 className="h-3 w-3" /> Void
                           </button>

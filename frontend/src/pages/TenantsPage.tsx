@@ -711,7 +711,7 @@ export default function TenantsPage() {
                         </div>
                       </div>
                       <div className="mt-2 flex items-center justify-between text-xs">
-                        <a href={`tel:${t.phone}`} onClick={(e) => e.stopPropagation()} className="flex items-center gap-1 text-sage-600">
+                        <a href={`tel:${t.phone}`} onClick={(e) => e.stopPropagation()} className="-my-2 flex items-center gap-1 py-2 text-sage-600">
                           <Phone className="h-3 w-3" />{t.phone}
                         </a>
                         <p className={cn("font-medium tabular-nums", t.payment_status === "in_arrears" ? "text-coral-600" : "text-ink-900")}>

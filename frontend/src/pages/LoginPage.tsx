@@ -95,7 +95,7 @@ export default function LoginPage() {
             <label htmlFor="password" className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">
               Password
             </label>
-            <Link to="/reset-password" className="text-[11px] text-sage-600 hover:text-sage-700 dark:text-sage-400">
+            <Link to="/reset-password" className="-my-2 py-2 text-xs text-sage-600 hover:text-sage-700 dark:text-sage-400">
               Forgot?
             </Link>
           </div>
@@ -112,7 +112,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700"
+              className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-2 text-ink-400 hover:text-ink-700"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

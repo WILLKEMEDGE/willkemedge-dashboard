@@ -222,7 +222,7 @@ export function MonthYearPicker({ month, year, onMonth, onYear }: {
   return (
     <div className="flex items-center gap-1">
       <button type="button" aria-label="Previous month" onClick={() => step(-1)}
-        className="glass rounded-md px-2 py-2 text-sm text-ink-600 hover:text-ink-900">‹</button>
+        className="glass inline-flex min-h-9 min-w-9 items-center justify-center rounded-md text-sm text-ink-600 hover:text-ink-900">‹</button>
       <select aria-label="Month" value={month} onChange={(e) => onMonth(Number(e.target.value))} className={selectCls}>
         {Array.from({ length: 12 }, (_, i) => (
           <option key={i + 1} value={i + 1}>{monthName(i + 1, "short")}</option>
@@ -230,7 +230,7 @@ export function MonthYearPicker({ month, year, onMonth, onYear }: {
       </select>
       <YearPicker year={year} onYear={onYear} />
       <button type="button" aria-label="Next month" onClick={() => step(1)}
-        className="glass rounded-md px-2 py-2 text-sm text-ink-600 hover:text-ink-900">›</button>
+        className="glass inline-flex min-h-9 min-w-9 items-center justify-center rounded-md text-sm text-ink-600 hover:text-ink-900">›</button>
     </div>
   );
 }
@@ -274,7 +274,7 @@ export function LiveStatus({ query }: {
     <button
       type="button"
       onClick={() => void query.refetch()}
-      className="inline-flex items-center gap-1.5 text-xs text-ink-500 hover:text-ink-900"
+      className="-my-2 inline-flex items-center gap-1.5 py-2 text-xs text-ink-500 hover:text-ink-900"
       title="Fetch the latest figures"
     >
       <RefreshCw className={cn("h-3.5 w-3.5", query.isFetching && "animate-spin")} />

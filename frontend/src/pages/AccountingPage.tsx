@@ -13,6 +13,7 @@ import { fmtDate, kes, selectCls } from "@/features/reports/reportFormat";
 import {
   BuildingFilter, DownloadButtons, FilterBar, LiveStatus, SearchBox, SelectFilter,
 } from "@/features/reports/reportKit";
+import { useActiveTabInView } from "@/hooks/useActiveTabInView";
 import { useReport } from "@/hooks/useReports";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -503,6 +504,7 @@ export function AccountingSuite() {
   const [params, setParams] = useSearchParams();
   const requested = params.get("acct");
   const tab: TabKey = TABS.some((t) => t.key === requested) ? (requested as TabKey) : "balance_sheet";
+  const tabStrip = useActiveTabInView<HTMLDivElement>(tab);
   const setTab = (key: TabKey) => {
     const next = new URLSearchParams(params);
     next.set("acct", key);
@@ -553,7 +555,7 @@ export function AccountingSuite() {
   return (
     <Card variant="glass" padding="md" className="min-w-0">
       <div className="space-y-4">
-        <div className="glass -mx-1 flex gap-1 overflow-x-auto rounded-xl p-1" role="tablist">
+        <div ref={tabStrip} className="glass -mx-1 flex gap-1 overflow-x-auto rounded-xl p-1" role="tablist">
           {TABS.map((t) => {
             const Icon = t.icon;
             const active = tab === t.key;

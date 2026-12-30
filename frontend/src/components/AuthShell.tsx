@@ -15,7 +15,7 @@ export default function AuthShell({ children, title, subtitle }: Props) {
       {/* Left: form panel */}
       <div className="relative flex w-full flex-col justify-center px-6 py-10 sm:px-10 lg:w-[46%] lg:px-16">
         <div className="absolute left-6 top-6 flex items-center gap-2 sm:left-10 lg:left-16">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-ink-900 text-white shadow-glass">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-ink-900 text-canvas shadow-glass">
             <span className="font-display text-base font-semibold">W</span>
           </div>
           <div>
