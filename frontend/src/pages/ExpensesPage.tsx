@@ -39,7 +39,7 @@ const expenseSchema = z.object({
 type ExpenseFormData = z.infer<typeof expenseSchema>;
 
 const inputCls =
-  "w-full rounded-md bg-surface-raised hairline px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40";
+  "w-full rounded-md bg-surface-raised hairline px-3 py-[9px] text-sm sm:py-[7px] text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40";
 
 function Field({ label, error, children, className, hint }: {
   label: string; error?: string; children: React.ReactNode; className?: string; hint?: string;

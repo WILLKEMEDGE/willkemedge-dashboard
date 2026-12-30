@@ -83,17 +83,21 @@ export default {
           "sans-serif",
         ],
       },
+      /* Line heights in px on a 4px grid, so a row's height is predictable:
+         13px table text + 2 × 10px padding = a 40px row.
+         Roles: 2xl page title · lg section heading · base card title, body ·
+         sm table cells, controls · xs labels, captions · 3xl KPI figure. */
       fontSize: {
-        xs: ["12px", { lineHeight: "1.5" }],
-        sm: ["13px", { lineHeight: "1.5" }],
-        base: ["14px", { lineHeight: "1.6" }],
-        md: ["15px", { lineHeight: "1.6" }],
-        lg: ["16px", { lineHeight: "1.5" }],
-        xl: ["18px", { lineHeight: "1.4" }],
-        "2xl": ["20px", { lineHeight: "1.3", letterSpacing: "-0.01em" }],
-        "3xl": ["24px", { lineHeight: "1.25", letterSpacing: "-0.02em" }],
-        "4xl": ["30px", { lineHeight: "1.2", letterSpacing: "-0.02em" }],
-        "5xl": ["36px", { lineHeight: "1.1", letterSpacing: "-0.02em" }],
+        xs: ["12px", { lineHeight: "16px" }],
+        sm: ["13px", { lineHeight: "20px" }],
+        base: ["14px", { lineHeight: "20px" }],
+        md: ["15px", { lineHeight: "22px" }],
+        lg: ["16px", { lineHeight: "24px" }],
+        xl: ["18px", { lineHeight: "26px", letterSpacing: "-0.01em" }],
+        "2xl": ["20px", { lineHeight: "28px", letterSpacing: "-0.01em" }],
+        "3xl": ["24px", { lineHeight: "32px", letterSpacing: "-0.02em" }],
+        "4xl": ["30px", { lineHeight: "36px", letterSpacing: "-0.02em" }],
+        "5xl": ["36px", { lineHeight: "40px", letterSpacing: "-0.02em" }],
       },
       borderRadius: {
         sm: "var(--r-sm)",

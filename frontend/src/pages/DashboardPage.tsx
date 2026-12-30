@@ -441,7 +441,7 @@ export default function DashboardPage() {
                 <Link
                   key={b.id}
                   to={b.id ? `/buildings/${b.id}` : "/buildings"}
-                  className="group relative block overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  className="group relative block overflow-hidden rounded-lg border border-border bg-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div className="relative h-44 w-full overflow-hidden">
                     <BuildingThumb
@@ -568,7 +568,7 @@ function CollectedHero({ month, pct, received, expected }: CollectedHeroProps) {
     <Link
       to="/payments"
       aria-label={`Collected ${KES(received)} of ${KES(expected)} in ${month}`}
-      className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-navy-600 via-navy-800 to-navy-900 p-4 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50">
+      className="relative flex h-full flex-col overflow-hidden rounded-lg bg-gradient-to-br from-navy-600 via-navy-800 to-navy-900 p-4 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50">
       {/* Soft teal glow — spatial depth */}
       <div
         aria-hidden
@@ -703,7 +703,7 @@ function QuickAction({ to, icon: Icon, label, hint, ariaLabel, tone }: QuickActi
     <Link
       to={to}
       aria-label={ariaLabel}
-      className="group flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-surface px-1.5 py-3 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 active:translate-y-0 active:shadow-sm lg:flex-row lg:justify-start lg:gap-3.5 lg:px-4 lg:text-left"
+      className="group flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface px-1.5 py-3 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 active:translate-y-0 active:shadow-sm lg:flex-row lg:justify-start lg:gap-3.5 lg:px-4 lg:text-left"
     >
       <span
         className={cn(

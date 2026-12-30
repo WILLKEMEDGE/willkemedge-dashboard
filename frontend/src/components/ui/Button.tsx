@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const button = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-app",
+  "inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-app",
   {
     variants: {
       variant: {
@@ -31,11 +31,12 @@ const button = cva(
           "bg-surface text-content border border-border hover:bg-hover",
       },
       size: {
-        sm: "h-8 px-3 text-sm",
-        md: "h-10 px-4 text-base",
-        lg: "h-11 px-5 text-md",
-        icon: "h-10 w-10",
-        "icon-sm": "h-8 w-8",
+        // Phones keep a 4px taller control for touch; from sm up the desktop size.
+        sm: "h-8 px-3 text-sm sm:h-7 sm:px-2.5",
+        md: "h-10 px-4 text-sm sm:h-9 sm:px-3.5",
+        lg: "h-11 px-5 text-base sm:h-10 sm:px-4",
+        icon: "h-10 w-10 sm:h-9 sm:w-9",
+        "icon-sm": "h-8 w-8 sm:h-7 sm:w-7",
       },
     },
     defaultVariants: {

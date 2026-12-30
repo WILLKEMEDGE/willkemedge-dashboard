@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 const card = cva(
   // Resting surface — a 1px hairline border plus a tight, light shadow, so
   // the edge stays crisp against the tinted page background.
-  "relative rounded-2xl transition-all duration-200 ease-out",
+  "relative rounded-lg transition-all duration-200 ease-out",
   {
     variants: {
       variant: {
@@ -24,9 +24,9 @@ const card = cva(
       },
       padding: {
         none: "",
-        sm: "p-4 sm:p-5",
-        md: "p-6",
-        lg: "p-6 sm:p-8",
+        sm: "p-3 sm:p-4",
+        md: "p-4",
+        lg: "p-4 sm:p-5",
       },
       interactive: {
         true: "cursor-pointer hover:shadow-md hover:-translate-y-0.5",
@@ -57,13 +57,13 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 Card.displayName = "Card";
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mb-5 flex items-start justify-between gap-3", className)} {...props} />;
+  return <div className={cn("mb-3 flex items-start justify-between gap-3", className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-lg font-semibold leading-tight text-content", className)}
+      className={cn("text-base font-semibold text-content", className)}
       {...props}
     />
   );

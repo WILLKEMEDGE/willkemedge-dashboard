@@ -130,13 +130,14 @@
     --shadow-float: var(--shadow-lg);
     --shadow-ring: 0 0 0 0 transparent;
 
-    /* ── Radii — generously rounded (spatial / Vision Pro) ────────────── */
-    --r-sm: 10px;
-    --r-md: 12px;
-    --r-lg: 16px;
-    --r-xl: 20px;
-    --r-2xl: 24px;
-    --r-3xl: 28px;
+    /* ── Radii — tight, enterprise. md: buttons, inputs, tabs · lg: cards,
+       tables, tiles · xl: popovers · 2xl: modals and sheets ─────────── */
+    --r-sm: 4px;
+    --r-md: 6px;
+    --r-lg: 8px;
+    --r-xl: 10px;
+    --r-2xl: 12px;
+    --r-3xl: 16px;
   }
 
   /* ── Dark mode ──────────────────────────────────────────────────────── */
@@ -201,7 +202,7 @@
       "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv11", "ss01";
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 20px;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -270,7 +271,7 @@
     background: rgb(var(--surface));
     border: 1px solid rgb(var(--border));
     box-shadow: var(--shadow-xs);
-    border-radius: var(--r-md);
+    border-radius: var(--r-lg);
   }
   .neu-inset {
     background: rgb(var(--surface-sunk));

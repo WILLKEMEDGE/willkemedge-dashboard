@@ -23,7 +23,7 @@ interface LocationState {
 }
 
 const inputCls =
-  "w-full rounded-md bg-surface-raised hairline py-2.5 pl-10 pr-10 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40";
+  "w-full rounded-md bg-surface-raised hairline py-[9px] sm:py-[7px] pl-10 pr-10 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40";
 
 export default function LoginPage() {
   const { user, login } = useAuth();

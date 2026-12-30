@@ -138,7 +138,7 @@ export function Modal({
         className={cn(
           "relative flex w-full flex-col overflow-hidden border border-border bg-surface shadow-lg animate-fade-up",
           "max-h-[92vh] supports-[height:100dvh]:max-h-[92dvh] rounded-t-2xl border-b-0",
-          "sm:max-h-[90vh] sm:supports-[height:100dvh]:max-h-[90dvh] sm:rounded-xl sm:border-b",
+          "sm:max-h-[90vh] sm:supports-[height:100dvh]:max-h-[90dvh] sm:rounded-2xl sm:border-b",
           SIZE_CLASSES[size],
         )}
       >

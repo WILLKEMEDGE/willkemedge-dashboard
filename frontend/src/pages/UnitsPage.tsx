@@ -126,7 +126,7 @@ export default function UnitsPage() {
       {summary ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
           {/* Total — gradient hero, matching the dashboard "Collected" card */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-600 via-navy-800 to-navy-900 px-3 py-2 text-center text-white shadow-lg">
+          <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-navy-600 via-navy-800 to-navy-900 px-3 py-2 text-center text-white shadow-lg">
             <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-teal-500/25 blur-2xl" />
             <p className="relative text-[11px] font-medium uppercase tracking-[0.14em] text-white/60">
               Total

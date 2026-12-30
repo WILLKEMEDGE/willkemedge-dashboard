@@ -15,7 +15,7 @@ interface TableProps extends HTMLAttributes<HTMLTableElement> {
 
 export function Table({ className, minWidth, ...props }: TableProps) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+    <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
       <div className="w-full overflow-x-auto">
         <table
           className={cn("w-full border-collapse text-base", className)}

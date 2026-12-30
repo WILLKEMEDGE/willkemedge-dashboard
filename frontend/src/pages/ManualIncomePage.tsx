@@ -26,7 +26,7 @@ import { toDayFirst } from "@/lib/dates";
 import { formatKESWhole } from "@/lib/money";
 
 const inputCls =
-  "w-full rounded-md bg-surface-raised hairline px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40";
+  "w-full rounded-md bg-surface-raised hairline px-3 py-[9px] text-sm sm:py-[7px] text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40";
 
 const schema = z.object({
   date: z.string().min(1, "Date is required"),

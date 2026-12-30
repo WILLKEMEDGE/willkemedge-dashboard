@@ -65,7 +65,7 @@ const CHANNEL_OPTIONS: { value: "sms" | "email" | "both"; label: string; icon: R
 ];
 
 const inputCls =
-  "w-full rounded-md bg-surface-raised hairline px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40";
+  "w-full rounded-md bg-surface-raised hairline px-3 py-[9px] text-sm sm:py-[7px] text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/40";
 
 function StatusBadge({ status }: { status: "pending" | "sent" | "failed" }) {
   if (status === "sent") return <Badge tone="sage" withDot>Sent</Badge>;
