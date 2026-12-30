@@ -15,7 +15,7 @@ const ROUTES = [
   "/login", "/dashboard", "/buildings", "/buildings/1", "/units", "/tenants",
   "/tenants/1", "/payments", "/reconciliation", "/expenses", "/income",
   "/water", "/accounting", "/accounting?acct=ledger", "/notifications", "/reports",
-  "/reports?tab=landlord", "/settings",
+  "/reports?tab=landlord", "/settings", "/problems",
 ];
 
 const WIDTHS = [360, 768, 1024, 1366];

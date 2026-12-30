@@ -25,6 +25,7 @@ from contextlib import contextmanager
 from django.conf import settings
 from django.utils import timezone
 
+from . import messaging_switches
 from .models import NotificationChannel, NotificationStatus, TenantNotification
 from .statement_service import EMAIL_STATEMENT_MONTHS
 
@@ -169,7 +170,7 @@ def send_tenant_statement_sms(
         return notification
 
     # Hard kill switch, manual sends included.
-    if not getattr(settings, "SMS_ENABLED", False):
+    if not messaging_switches.can_send(messaging_switches.SMS):
         notification.error = "Suppressed: SMS is disabled"
         notification.save()
         return notification
@@ -297,10 +298,10 @@ def send_tenant_statement(
         return notification
 
     # Hard kill switch, manual sends included.
-    if not getattr(settings, "TENANT_EMAIL_ENABLED", False):
+    if not messaging_switches.can_send(messaging_switches.EMAIL):
         notification.error = "Suppressed: tenant email is disabled"
         notification.save()
-        logger.info("Statement for tenant %s suppressed: TENANT_EMAIL_ENABLED=false", tenant.id)
+        logger.info("Statement for tenant %s suppressed: tenant email is switched off", tenant.id)
         return notification
 
     html = statement_summary_email_html(tenant.full_name, statement)

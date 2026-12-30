@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import {
   AlertTriangle,
   BarChart3,
+  Bug,
   Building2,
   ChevronRight,
   Send,
@@ -37,7 +38,9 @@ import {
 import { SmsCreditWidget } from "@/components/SmsBalanceCard";
 import { cn } from "@/lib/cn";
 import { useBuildingPhotoSrc, useBuildings } from "@/hooks/useBuildings";
+import { useAuth } from "@/hooks/useAuth";
 import { useDashboard, type DashboardAlert } from "@/hooks/useDashboard";
+import { useOpenReportCounts } from "@/hooks/useProblemReports";
 import { avatarFor } from "@/lib/images";
 import { formatKESWhole } from "@/lib/money";
 
@@ -145,6 +148,8 @@ export default function DashboardPage() {
             rent reminders and receipts going out. */}
         <SmsCreditWidget className="w-full sm:w-auto sm:min-w-[19rem]" />
       </Masthead>
+
+      <OpenReportsBanner />
 
       {/* ── KPI tiles — glanceable ────────────────────────────────────────── */}
       <section className="-mt-4 grid gap-5 sm:grid-cols-2 lg:-mt-6 lg:grid-cols-4 lg:items-stretch lg:gap-6">
@@ -811,5 +816,25 @@ function AlertSeverityDot({ type }: { type: string }) {
       className={"inline-block h-2 w-2 shrink-0 rounded-full " + color}
       aria-hidden
     />
+  );
+}
+
+/** The superadmin's queue: problems people reported that are not closed yet. */
+function OpenReportsBanner() {
+  const { user } = useAuth();
+  const { data } = useOpenReportCounts(Boolean(user?.is_superuser));
+  if (!data || data.new + data.inProgress === 0) return null;
+  const parts = [data.new && `${data.new} new`, data.inProgress && `${data.inProgress} being fixed`].filter(Boolean);
+  return (
+    <Link
+      to="/problems"
+      className="-mt-4 flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm shadow-sm transition-colors hover:bg-hover lg:-mt-6"
+    >
+      <Bug className="h-4 w-4 shrink-0 text-orange-600" />
+      <span className="min-w-0 flex-1 text-content">
+        <span className="font-semibold">Problem reports:</span> {parts.join(", ")}
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-content-muted" />
+    </Link>
   );
 }

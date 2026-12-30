@@ -43,6 +43,8 @@ export const CAP = {
   SEND_MESSAGES: "send_messages",
   VIEW_ACTIVITY: "view_activity",
   MANAGE_USERS: "manage_users",
+  MANAGE_MESSAGING: "manage_messaging",
+  REPORT_PROBLEMS: "report_problems",
 } as const;
 
 export type Capability = (typeof CAP)[keyof typeof CAP];

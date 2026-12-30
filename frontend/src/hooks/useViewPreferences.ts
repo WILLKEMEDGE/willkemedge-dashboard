@@ -21,6 +21,7 @@ const DEFAULTS: ViewPreferences = {
   reports: true,
   activity: true,
   users: true,
+  problems: true,
   settings: true,
 };
 

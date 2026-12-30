@@ -15,7 +15,7 @@ const USER = {
   role: "owner", is_superuser: false,
   capabilities: [
     "view_finance", "record_money", "forgive_money", "view_property", "manage_property",
-    "record_water", "log_maintenance", "send_messages", "view_activity", "manage_users",
+    "record_water", "log_maintenance", "send_messages", "view_activity", "manage_users", "manage_messaging", "report_problems",
   ],
   buildings: [], access_expires_on: null,
 };
@@ -68,6 +68,36 @@ const BUILDING = {
   ],
 };
 
+const CHANNEL = { on: false, server_allows: true, sending: false, changed_at: null, changed_by: null };
+const SWITCHES = {
+  channels: {
+    sms: { ...CHANNEL, server_setting: "SMS_ENABLED" },
+    email: { ...CHANNEL, server_setting: "TENANT_EMAIL_ENABLED" },
+  },
+  automatic_paused: true,
+};
+
+const PROBLEM_REPORTS = {
+  results: [{
+    id: 1, title: "The closing balance on a tenant's statement does not match the dashboard",
+    description: "Opened the statement and the two totals differ.", area: "reports", area_display: "Reports & statements",
+    severity: "urgent", severity_display: "Urgent", status: "in_progress", status_display: "Being fixed",
+    reply: "Looking into it.", reported_by: 1, reported_by_name: "Wilson Osoro", user_agent: "",
+    created_at: "2026-12-30T08:00:00Z", updated_at: "2026-12-30T08:00:00Z", closed_at: null,
+  }],
+  next_before: null,
+  counts: { new: 0, in_progress: 1, fixed: 0, declined: 0 },
+  options: {
+    area: [{ value: "reports", label: "Reports & statements" }],
+    severity: [{ value: "urgent", label: "Urgent" }, { value: "normal", label: "Normal" }, { value: "minor", label: "Minor" }],
+    status: [
+      { value: "new", label: "New" }, { value: "in_progress", label: "Being fixed" },
+      { value: "fixed", label: "Fixed" }, { value: "declined", label: "Won't change" },
+    ],
+    reporter: [{ value: "1", label: "Wilson Osoro" }],
+  },
+};
+
 export async function mockApi(page: Page) {
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
@@ -96,6 +126,8 @@ export async function mockApi(page: Page) {
     if (path === "/buildings") return json(DASHBOARD.buildings.map((b) => ({ ...b, unit_count: b.total, occupied_count: b.occupied })));
     if (path === "/units") return json([]);
     if (path === "/manual-income") return json([]);
+    if (path === "/notifications/switches") return json(SWITCHES);
+    if (path === "/problem-reports") return json(PROBLEM_REPORTS);
     if (path === "/payments" && method === "POST") return json({ id: 1, amount: "12000.00" }, 201);
 
     // Default: empty list for collection endpoints, empty object otherwise.

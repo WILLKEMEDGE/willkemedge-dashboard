@@ -51,6 +51,7 @@ LOCAL_APPS = [
     "apps.dashboard",
     "apps.expenses",
     "apps.ledger",
+    "apps.support",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -223,11 +224,12 @@ MPESA_ACCOUNT_PREFIX = config("MPESA_ACCOUNT_PREFIX", default="90290")
 # ---------------------------------------------------------------------------
 # Hard kill switch for ALL outbound SMS (tenant, admin, manual, test command).
 # Off unless explicitly set to true: when false, send_sms() returns before any
-# call to Africa's Talking, whatever AT_API_KEY holds.
+# call to Africa's Talking, whatever AT_API_KEY holds. True only unlocks it: the
+# director's own switch in Settings must be on too (payments.messaging_switches).
 SMS_ENABLED = config("SMS_ENABLED", default=False, cast=bool)
 # Hard kill switch for ALL email to tenants (receipts, statements, notices,
 # manual sends). Off unless explicitly set to true. Admin alerts and password
-# resets are not tenant email and are unaffected.
+# resets are not tenant email and are unaffected. Also needs the director's switch.
 TENANT_EMAIL_ENABLED = config("TENANT_EMAIL_ENABLED", default=False, cast=bool)
 AT_API_KEY = config("AT_API_KEY", default="")
 AT_USERNAME = config("AT_USERNAME", default="sandbox")

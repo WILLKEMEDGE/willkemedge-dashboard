@@ -11,9 +11,10 @@ from rest_framework.response import Response
 
 from apps.tenants.models import CURRENT_STATUSES, Tenant
 
-from . import books
+from . import books, messaging_switches
 from .models import (
     Arrears,
+    MessagingSwitch,
     NotificationChannel,
     TenantNotification,
 )
@@ -83,6 +84,13 @@ class SendNotificationSerializer(serializers.Serializer):
         return attrs
 
 
+class MessagingSwitchSerializer(serializers.Serializer):
+    """Input for PATCH /api/notifications/switches/."""
+
+    channel = serializers.ChoiceField(choices=MessagingSwitch.Channel.choices)
+    on = serializers.BooleanField()
+
+
 class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Manage outbound tenant notifications.
@@ -91,6 +99,8 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
       GET  /api/notifications/            → history (most recent first)
       GET  /api/notifications/templates/  → built-in templates
       POST /api/notifications/send/       → compose + dispatch
+      GET  /api/notifications/switches/   → is SMS / tenant email on?
+      PATCH                               → turn one on or off (owner; access.RULES)
     """
 
     permission_classes = [IsAuthenticated]
@@ -111,6 +121,22 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=False, methods=["get"], url_path="templates")
     def templates(self, request):
         return Response(TEMPLATES)
+
+    @action(detail=False, methods=["get", "patch"], url_path="switches")
+    def switches(self, request):
+        if request.method == "PATCH":
+            serializer = MessagingSwitchSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            channel, on = serializer.validated_data["channel"], serializer.validated_data["on"]
+            # Refused rather than stored for later: a switch flipped now would
+            # start messaging tenants whenever the server lock is next lifted.
+            if on and not messaging_switches.server_allows(channel):
+                return Response(
+                    {"detail": "This is locked on the server. Ask the superadmin to unlock it first."},
+                    status=status.HTTP_409_CONFLICT,
+                )
+            messaging_switches.set_switch(channel, on, user=request.user)
+        return Response(messaging_switches.status())
 
     @action(detail=False, methods=["get"], url_path="sms-balance")
     def sms_balance(self, request):

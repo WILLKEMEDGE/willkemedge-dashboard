@@ -4,7 +4,7 @@
  * maintenance and the owner's starts with inviting someone.
  */
 import {
-  Droplets, FileDown, History, type LucideIcon, Plus, Receipt, Send, Sprout, UserPlus, UserRoundPlus, Wallet, Wrench,
+  Bug, Droplets, FileDown, History, type LucideIcon, Plus, Receipt, Send, Sprout, UserPlus, UserRoundPlus, Wallet, Wrench,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -25,6 +25,7 @@ interface QuickAction {
 const QUICK_ACTIONS: QuickAction[] = [
   { group: "Admin", label: "Invite someone", to: "/users?invite=1", needs: CAP.MANAGE_USERS, icon: UserPlus },
   { group: "Admin", label: "Activity log", to: "/activity", needs: CAP.VIEW_ACTIVITY, icon: History },
+  { group: "Admin", label: "Report a problem", to: "/problems?new=1", needs: CAP.REPORT_PROBLEMS, icon: Bug },
   { group: "Money", label: "Record a payment", hint: "Or split one across tenancies",
     to: "/payments?new=1", needs: CAP.RECORD_MONEY, icon: Wallet },
   { group: "Money", label: "Record an expense", to: "/expenses?new=1", needs: CAP.RECORD_MONEY, icon: Receipt },
