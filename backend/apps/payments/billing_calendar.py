@@ -140,6 +140,16 @@ def tenant_billing_period(tenant, today: _dt.date | None = None) -> tuple[int, i
     return billing_period(today, run_day=run_day_for(tenant))
 
 
+def waits_for_run_day(tenant, today: _dt.date) -> bool:
+    """Whether this month's invoicing has begun but not yet for this letting.
+
+    True for a residential letting on the 25th to the 27th. False before the
+    first run day, when a run is the catch-up and serves everyone.
+    """
+    first = min(commercial_run_day(), residential_run_day())
+    return first <= today.day < run_day_for(tenant)
+
+
 def is_quarterly(tenant) -> bool:
     """Whether this letting is invoiced a calendar quarter at a time."""
     from apps.tenants.models import BillingFrequency

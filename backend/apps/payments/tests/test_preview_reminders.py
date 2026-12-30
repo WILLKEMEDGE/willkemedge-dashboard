@@ -15,6 +15,7 @@ from django.core.management import call_command
 
 from apps.buildings.models import Building, Unit, UnitClassification, UnitStatus
 from apps.payments.models import Arrears, TenantNotification
+from apps.payments.tasks import send_arrears_reminders, send_rent_reminders
 from apps.tenants.models import Tenant, TenantStatus
 
 
@@ -94,6 +95,21 @@ class TestPreviewCounts:
         # Rent reminder yes (due the 5th, lead 3), arrears chase no.
         arrears_section = out.split("arrears-reminders")[1]
         assert "would send             : 0" in arrears_section
+
+    @pytest.mark.parametrize("date", ["2026-09-03", "2026-09-05", "2026-09-06"])
+    def test_it_agrees_with_the_jobs(self, building, date, settings):
+        settings.TENANT_NOTIFICATIONS_ENABLED = True
+        _arrear(_tenant(building, "C1", "PRV8"), Decimal("6000"))
+        _arrear(_tenant(building, "C2", "PRV9"), Decimal("0"))
+        caretaker = _tenant(building, "C3", "PRV10")
+        Tenant.objects.filter(pk=caretaker.pk).update(is_billable=False)
+
+        out = _run(date=date)
+
+        with patch("apps.payments.tasks.timezone.localdate", return_value=dt.date.fromisoformat(date)):
+            sent = send_rent_reminders() + send_arrears_reminders()
+        assert sent == 1
+        assert f"{sent} message(s) would go out" in out
 
     def test_a_cleared_period_is_not_chased(self, building):
         tenant = _tenant(building, "B3", "PRV5")

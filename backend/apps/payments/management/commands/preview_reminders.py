@@ -8,9 +8,8 @@ them on therefore sends the first message every active tenant has ever had
 from this system, and the arrears one quotes a figure and says "settle
 immediately". That is worth looking at before it goes out, not after.
 
-This mirrors the selection logic of both tasks exactly -- same due-day clamp,
-same lead window, same current-period Arrears test, same dedupe key -- and
-reports what they would do. It writes nothing and sends nothing.
+This asks the same rules the tasks do (`reminder_rules`) and the same dedupe
+key, and reports what they would do. It writes nothing and sends nothing.
 
 Reminder day matters: rent reminders only fire inside the lead window before a
 tenant's due day, so a run today and a run on the 3rd give different answers.
@@ -47,8 +46,9 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        from apps.payments.models import Arrears, TenantNotification
-        from apps.tenants.models import Tenant, TenantStatus
+        from apps.payments.models import TenantNotification
+        from apps.payments.reminder_rules import overdue_rent, rent_reminder_due
+        from apps.payments.tasks import billable_active_tenants
 
         if options["date"]:
             try:
@@ -62,10 +62,7 @@ class Command(BaseCommand):
         lead_days = int(getattr(settings, "RENT_REMINDER_LEAD_DAYS", 3))
         last_day = calendar.monthrange(today.year, today.month)[1]
 
-        active = list(
-            Tenant.objects.filter(status=TenantStatus.ACTIVE)
-            .select_related("unit", "unit__building")
-        )
+        active = list(billable_active_tenants("unit", "unit__building"))
 
         self.stdout.write(self.style.MIGRATE_HEADING(
             f"\nReminder preflight - {today} (lead {lead_days} days), "
@@ -81,9 +78,8 @@ class Command(BaseCommand):
         # -- rent reminders ------------------------------------------------
         rent_due, rent_dedupe = [], []
         for tenant in reachable:
-            due_day = min(int(tenant.due_day or 5), last_day)
-            due_date = dt.date(today.year, today.month, due_day)
-            if not 0 <= (due_date - today).days <= lead_days:
+            due_date = rent_reminder_due(tenant, today, lead_days)
+            if due_date is None:
                 continue
             key = f"rent_reminder:{tenant.id}:{due_date:%Y-%m}"
             if TenantNotification.objects.filter(dedupe_key=key).exists():
@@ -108,14 +104,8 @@ class Command(BaseCommand):
         owed = {}
         owed_total = ZERO
         for tenant in reachable:
-            due_day = min(int(tenant.due_day or 5), last_day)
-            if today < dt.date(today.year, today.month, due_day):
-                continue
-            arrears = Arrears.objects.filter(
-                tenant=tenant, period_month=today.month,
-                period_year=today.year, is_cleared=False,
-            ).first()
-            if not arrears or arrears.balance <= 0:
+            arrears = overdue_rent(tenant, today)
+            if arrears is None:
                 continue
             key = f"rent_overdue:{tenant.id}:{today.year}-{today.month:02d}"
             if TenantNotification.objects.filter(dedupe_key=key).exists():
@@ -157,8 +147,8 @@ class Command(BaseCommand):
                 f"messaged from the {first_fire}"
             )
         self.stdout.write(
-            f"  -> {len(reachable)} rent reminder(s) per month in total, "
-            "one per reachable tenant"
+            f"  -> up to {len(reachable)} rent reminder(s) a month, one per reachable "
+            "tenant whose rent is not already paid"
         )
 
         # -- silent skips ----------------------------------------------------
