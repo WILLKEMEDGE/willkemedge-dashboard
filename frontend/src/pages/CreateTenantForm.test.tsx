@@ -161,7 +161,20 @@ describe("CreateTenantForm", () => {
   });
 
   describe("the rent due day", () => {
-    it("registers fine when left blank, and sends nothing for it", async () => {
+    it("starts on the 5th and sends it untouched", async () => {
+      const user = userEvent.setup();
+      expect(screen.getByLabelText("Rent Due Day (1-31)")).toHaveValue(5);
+      await fillRequiredIdentity(user);
+      await user.selectOptions(screen.getByLabelText("Unit *"), "1");
+      await user.type(screen.getByLabelText("Monthly rent (KES) *"), "20000");
+
+      await user.click(screen.getByRole("button", { name: /Register/ }));
+
+      await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
+      expect(submitted().due_day).toBe(5);
+    });
+
+    it("registers fine when cleared, and sends nothing for it", async () => {
       // It coerced "" to 0 and failed its own min(1), so an optional field
       // blocked the whole registration — with the error pointing at Rent Due
       // Day rather than at anything that had been typed.
@@ -170,6 +183,7 @@ describe("CreateTenantForm", () => {
       await user.selectOptions(screen.getByLabelText("Unit *"), "1");
       await user.type(screen.getByLabelText("Monthly rent (KES) *"), "20000");
 
+      await user.clear(screen.getByLabelText("Rent Due Day (1-31)"));
       await user.click(screen.getByRole("button", { name: /Register/ }));
 
       await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
@@ -181,6 +195,7 @@ describe("CreateTenantForm", () => {
       await fillRequiredIdentity(user);
       await user.selectOptions(screen.getByLabelText("Unit *"), "1");
       await user.type(screen.getByLabelText("Monthly rent (KES) *"), "20000");
+      await user.clear(screen.getByLabelText("Rent Due Day (1-31)"));
       await user.type(screen.getByLabelText("Rent Due Day (1-31)"), "10");
 
       await user.click(screen.getByRole("button", { name: /Register/ }));

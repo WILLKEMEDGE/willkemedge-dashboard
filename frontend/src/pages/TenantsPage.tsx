@@ -136,6 +136,8 @@ export function CreateTenantForm({ onClose }: { onClose: () => void }) {
       deposit_paid: "0",
       deposit_source: "cash",
       is_billable: true,
+      // Shown rather than implied: an empty box was being filled in with "1".
+      due_day: "5",
       move_in_date: todayIso(),
     },
   });
@@ -198,7 +200,7 @@ export function CreateTenantForm({ onClose }: { onClose: () => void }) {
         <Field
           label="Rent Due Day (1-31)"
           error={errors.due_day?.message}
-          hint="Leave blank for the 5th."
+          hint="Rent is due on the 5th. Change only if agreed otherwise."
         >
           <input type="number" min={1} max={31} {...register("due_day")} className={inputCls} />
         </Field>
