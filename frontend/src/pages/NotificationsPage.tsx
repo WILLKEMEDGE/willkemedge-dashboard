@@ -101,9 +101,9 @@ function SmartInsertDropdown({ onInsert }: { onInsert: (value: string) => void }
         <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <div className="absolute left-0 top-[calc(100%+6px)] z-30 w-72 rounded-xl border border-ink-200 bg-white shadow-float dark:bg-ink-900 dark:border-ink-700">
-          <div className="border-b border-ink-100 px-3 py-2.5 dark:border-ink-700">
-            <p className="text-xs font-semibold text-ink-700 dark:text-ink-300">Auto-fill fields</p>
+        <div className="absolute left-0 top-[calc(100%+6px)] z-30 w-72 rounded-xl border border-ink-200 bg-surface shadow-float">
+          <div className="border-b border-ink-100 px-3 py-2.5">
+            <p className="text-xs font-semibold text-ink-700">Auto-fill fields</p>
             <p className="text-[10px] text-ink-500 mt-0.5">Click to insert into your message</p>
           </div>
           <ul className="max-h-72 overflow-y-auto py-1">
@@ -112,13 +112,13 @@ function SmartInsertDropdown({ onInsert }: { onInsert: (value: string) => void }
                 <button
                   type="button"
                   onClick={() => { onInsert(item.value); setOpen(false); }}
-                  className="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-sage-50 dark:hover:bg-ink-800 transition-colors"
+                  className="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-sage-50 transition-colors"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-ink-900 dark:text-white">{item.label}</p>
                     <p className="text-[10px] text-ink-500 mt-0.5">{item.example}</p>
                   </div>
-                  <code className="shrink-0 rounded bg-ink-100 px-1.5 py-0.5 text-[10px] font-mono text-ink-600 dark:bg-ink-700 dark:text-ink-300">
+                  <code className="shrink-0 rounded bg-ink-100 px-1.5 py-0.5 text-[10px] font-mono text-ink-600">
                     {item.value}
                   </code>
                 </button>
@@ -247,7 +247,7 @@ export default function NotificationsPage() {
 
       {/* Templates */}
       <Card variant="glass" padding="md">
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-display text-lg font-semibold text-ink-900">Pick a template</p>
             <p className="text-xs text-ink-500">
@@ -278,7 +278,7 @@ export default function NotificationsPage() {
                   className={cn(
                     "rounded-md p-4 text-left transition-all",
                     active
-                      ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
+                      ? "bg-ink-900 text-canvas shadow-float"
                       : "glass text-ink-700 hover:shadow-float"
                   )}
                 >
@@ -318,7 +318,7 @@ export default function NotificationsPage() {
                   className={cn(
                     "rounded-md p-3 text-left transition-all",
                     active
-                      ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas"
+                      ? "bg-ink-900 text-canvas shadow-float"
                       : "glass text-ink-700 hover:shadow-float"
                   )}
                 >
@@ -405,7 +405,7 @@ export default function NotificationsPage() {
                   onClick={() => setChannel(opt.value)}
                   className={cn(
                     "flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
-                    active ? "bg-ink-900 text-canvas shadow-float dark:bg-ink-100 dark:text-canvas" : "glass text-ink-700"
+                    active ? "bg-ink-900 text-canvas shadow-float" : "glass text-ink-700"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />

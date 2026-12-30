@@ -55,8 +55,9 @@ const OCCUPANCY_COLORS = {
   Vacant: "rgb(203,213,225)",  // neutral-300
 } as const;
 const TOOLTIP_STYLE = {
-  background: "rgb(255,255,255)",
-  border: "1px solid rgb(226,232,240)",
+  background: "rgb(var(--surface))",
+  color: "rgb(var(--text-primary))",
+  border: "1px solid rgb(var(--border))",
   borderRadius: 14,
   boxShadow: "0 14px 34px -10px rgba(15,23,42,0.14)",
   fontSize: 13,

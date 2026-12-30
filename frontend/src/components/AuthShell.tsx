@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Building2 } from "lucide-react";
 
+import ThemeToggle from "@/components/ThemeToggle";
 import { propertyImage } from "@/lib/images";
 
 interface Props {
@@ -15,7 +16,7 @@ export default function AuthShell({ children, title, subtitle }: Props) {
       {/* Left: form panel */}
       <div className="relative flex w-full flex-col justify-center px-6 py-10 sm:px-10 lg:w-[46%] lg:px-16">
         <div className="absolute left-6 top-6 flex items-center gap-2 sm:left-10 lg:left-16">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-ink-900 text-white shadow-glass">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-ink-900 text-canvas shadow-glass">
             <span className="font-display text-base font-semibold">W</span>
           </div>
           <div>
@@ -23,6 +24,8 @@ export default function AuthShell({ children, title, subtitle }: Props) {
             <p className="text-[10px] uppercase tracking-[0.14em] text-ink-500">Property Suite</p>
           </div>
         </div>
+
+        <ThemeToggle className="absolute right-5 top-6 sm:right-9 lg:right-14" />
 
         <div className="mx-auto w-full max-w-sm">
           <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-sage-600 dark:text-sage-400">

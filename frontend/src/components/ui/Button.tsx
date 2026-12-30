@@ -11,7 +11,7 @@ const button = cva(
       variant: {
         // Primary — navy identity
         primary:
-          "bg-navy-800 text-white shadow-xs hover:bg-navy-700",
+          "bg-navy-800 text-white shadow-xs hover:bg-navy-700 dark:bg-navy-600 dark:hover:bg-navy-500",
         // Secondary — teal interactive
         secondary:
           "bg-teal-700 text-white shadow-xs hover:bg-teal-800",

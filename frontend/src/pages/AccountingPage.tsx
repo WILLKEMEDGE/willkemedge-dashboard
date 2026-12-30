@@ -572,7 +572,7 @@ export function AccountingSuite() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <FilterBar>
             <SelectFilter label="Period" value={preset} onChange={choosePreset} options={PRESETS} />
-            <div className="flex flex-wrap items-center gap-1 text-xs text-ink-500">
+            <div className="date-range flex flex-wrap items-center gap-1 text-xs text-ink-500">
               {!asAt && <>
                 <span>From</span>
                 <input type="date" aria-label="Start date" value={start} max={end}

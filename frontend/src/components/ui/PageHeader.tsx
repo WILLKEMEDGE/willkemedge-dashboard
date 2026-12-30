@@ -11,7 +11,7 @@ interface Props {
 
 export function PageHeader({ eyebrow, title, description, actions, className }: Props) {
   return (
-    <div className={cn("mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("mb-5 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
         {eyebrow && (
           <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-600">
@@ -28,7 +28,7 @@ export function PageHeader({ eyebrow, title, description, actions, className }: 
       {actions && (
         // shrink-0 so a long title/description gives way first — without it the
         // actions are squeezed until each button drops onto its own line.
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5">{actions}</div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5 max-sm:[&>button]:flex-1 sm:justify-end">{actions}</div>
       )}
     </div>
   );

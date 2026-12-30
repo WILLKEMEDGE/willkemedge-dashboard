@@ -137,7 +137,7 @@ export default function UnitsPage() {
           </div>
           {/* Status counts + occupancy — glass cards, value coloured by status */}
           {[
-            { label: "Vacant", value: summary.vacant, valueCls: "text-ink-600 dark:text-ink-300" },
+            { label: "Vacant", value: summary.vacant, valueCls: "text-ink-600" },
             { label: "Paid", value: summary.occupied_paid, valueCls: "text-status-paid" },
             { label: "Partial", value: summary.occupied_partial, valueCls: "text-status-partial" },
             { label: "Unpaid", value: summary.occupied_unpaid, valueCls: "text-status-unpaid" },
