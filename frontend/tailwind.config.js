@@ -67,6 +67,7 @@ export default {
       },
       fontFamily: {
         sans: [
+          "Inter Variable",
           "Inter",
           "system-ui",
           "-apple-system",
@@ -75,6 +76,7 @@ export default {
           "sans-serif",
         ],
         display: [
+          "Inter Variable",
           "Inter",
           "system-ui",
           "-apple-system",

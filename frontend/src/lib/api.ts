@@ -4,7 +4,9 @@
  * Refresh strategy:
  * - On 401, try POST /auth/refresh/ once with the stored refresh token.
  * - If refresh succeeds, update the access token and retry the original request.
- * - If refresh fails, clear the session and redirect to /login.
+ * - If the server refuses the refresh, clear the session and redirect to /login.
+ * - If the refresh never got an answer (offline, server error), keep the session
+ *   and let the request fail.
  * - Concurrent 401s share a single in-flight refresh promise so we only
  *   ever issue one refresh call per expiry window.
  */
@@ -63,7 +65,9 @@ async function refreshAccessToken(): Promise<string | null> {
     );
     authStorage.setTokens(data.access, data.refresh);
     return data.access;
-  } catch {
+  } catch (err) {
+    const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+    if (status !== 400 && status !== 401 && status !== 403) throw err;
     authStorage.clear();
     return null;
   }
@@ -77,7 +81,10 @@ api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const original = error.config as RetriableConfig | undefined;
-    const isAuthEndpoint = original?.url?.includes("/auth/");
+    // /auth/me/ is the first call on launch, usually with an expired access
+    // token, so unlike the other auth endpoints it does get a refresh.
+    const url = original?.url ?? "";
+    const isAuthEndpoint = url.includes("/auth/") && !url.includes("/auth/me/");
 
     if (
       error.response?.status === 401 &&
@@ -92,7 +99,12 @@ api.interceptors.response.use(
           refreshPromise = null;
         });
       }
-      const newAccess = await refreshPromise;
+      let newAccess: string | null;
+      try {
+        newAccess = await refreshPromise;
+      } catch (refreshError) {
+        return Promise.reject(refreshError);
+      }
 
       if (newAccess) {
         original.headers.Authorization = `Bearer ${newAccess}`;

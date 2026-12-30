@@ -2,7 +2,8 @@
  * Auth context — exposes the current user and login/logout actions.
  *
  * On mount, if a token exists in storage we hit /auth/me/ to validate it.
- * If that fails the storage is cleared so the next render bounces to login.
+ * If the server rejects it the storage is cleared so the next render bounces to
+ * login. Being offline is not a rejection: the session is kept.
  */
 import {
   ReactNode,
@@ -12,6 +13,8 @@ import {
   useEffect,
   useState,
 } from "react";
+
+import { isAxiosError } from "axios";
 
 import { fetchCurrentUser, login as apiLogin, logout as apiLogout } from "@/lib/auth";
 import { StoredUser, authStorage } from "@/lib/authStorage";
@@ -41,8 +44,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((current) => {
         if (!cancelled) setUser(current);
       })
-      .catch(() => {
-        if (!cancelled) {
+      .catch((err: unknown) => {
+        const status = isAxiosError(err) ? err.response?.status : undefined;
+        if (!cancelled && (status === 401 || status === 403)) {
           authStorage.clear();
           setUser(null);
         }
