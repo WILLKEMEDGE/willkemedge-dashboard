@@ -14,7 +14,7 @@ import pytest
 from django.core.management import call_command
 
 from apps.buildings.models import Building, Unit, UnitClassification, UnitStatus
-from apps.payments.models import Arrears, TenantNotification
+from apps.payments.models import Arrears, Payment, PaymentSource, TenantNotification
 from apps.payments.tasks import send_arrears_reminders, send_rent_reminders
 from apps.tenants.models import Tenant, TenantStatus
 
@@ -37,6 +37,12 @@ def _tenant(building, label, idn, *, phone="254700000000", due_day=5):
 
 
 def _arrear(tenant, balance):
+    if balance < 10000:
+        Payment.objects.create(
+            tenant=tenant, amount=Decimal("10000") - balance, payment_date="2026-09-01",
+            period_month=9, period_year=2026, source=PaymentSource.CASH,
+            reference=f"PRV-{tenant.pk}",
+        )
     return Arrears.objects.create(
         tenant=tenant, period_month=9, period_year=2026,
         expected_rent=Decimal("10000"), expected_vat=Decimal("0"),
@@ -132,6 +138,7 @@ class TestPreviewCounts:
         TenantNotification.objects.create(
             tenant=tenant, channel="sms", subject="x", body="y",
             template_key="rent_overdue", dedupe_key=f"rent_overdue:{tenant.id}:2026-09",
+            status="sent",
         )
 
         out = _run(date="2026-09-10")

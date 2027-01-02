@@ -4,7 +4,7 @@ Built-in notification templates for Dr. Osoro.
 Templates are hard-coded rather than stored in the DB — they are
 starting points the admin can edit in the compose form before sending.
 Placeholders like {tenant_name}, {unit_label}, {month}, {year},
-{balance}, {amount}, {due_date} are resolved at compose time.
+{balance}, {amount}, {due_date}, {pay_to} are resolved at compose time.
 """
 
 TEMPLATES: list[dict] = [
@@ -14,10 +14,10 @@ TEMPLATES: list[dict] = [
         "description": "Friendly reminder that rent is due soon.",
         "channel": "sms",
         "subject": "Rent Reminder — {month}/{year}",
+        # Kept to one SMS part (160 characters); every part is billed.
         "body": (
-            "Hi {tenant_name}, this is a friendly reminder that rent for Unit {unit_label} "
-            "(KES {amount}) is due on {due_date}. Kindly pay via M-Pesa Paybill. "
-            "Thank you - Wilkem Edge."
+            "Hi {tenant_name}, rent for Unit {unit_label} is due on {due_date}. "
+            "Balance KES {balance}. Pay via {pay_to}. - Wilkem Edge."
         ),
     },
     {
@@ -29,7 +29,7 @@ TEMPLATES: list[dict] = [
         "body": (
             "Dear {tenant_name}, rent for Unit {unit_label} for {month}/{year} "
             "is now overdue. Outstanding balance: KES {balance}. "
-            "Please settle immediately or contact the office. "
+            "Please settle immediately via {pay_to}, or contact the office. "
             "- Wilkem Edge."
         ),
     },

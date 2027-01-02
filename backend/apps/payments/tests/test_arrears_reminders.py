@@ -104,3 +104,13 @@ class TestArrearsReminders:
         tenant = _make_tenant(building, status=TenantStatus.MOVED_OUT)
         _arrears(tenant, balance="20000")
         assert _run() == 0
+
+    def test_held_back_while_sms_is_off_then_sent(self, building, settings):
+        tenant = _make_tenant(building)
+        _arrears(tenant)
+        settings.SMS_ENABLED = False
+        assert _run(date(2026, 6, 6)) == 0
+        settings.SMS_ENABLED = True
+        assert _run(date(2026, 6, 9)) == 1
+        assert _run(date(2026, 6, 10)) == 0
+        assert "Paybill 400222, Account 90290#RB-T1" in TenantNotification.objects.get().body
