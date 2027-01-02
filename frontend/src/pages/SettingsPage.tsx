@@ -1,5 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Eye, LogOut, Mail, Pencil, RotateCcw, Save, Shield, User, X, XCircle } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Eye, LogOut, Mail, Pencil, RotateCcw, Save, Shield, User, X } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -9,19 +9,11 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  EmptyState,
-  ErrorState,
   PageHeader,
-  Skeleton,
   Switch,
-  Table,
-  TBody,
-  TD,
-  TH,
-  THead,
-  TR,
 } from "@/components/ui";
 import InstallAppCard from "@/components/InstallAppCard";
+import LoginActivityCard from "@/components/LoginActivityCard";
 import { MessagingSwitchesCard } from "@/components/MessagingSwitches";
 import SmsBalanceCard from "@/components/SmsBalanceCard";
 import { useAuth } from "@/hooks/useAuth";
@@ -32,24 +24,6 @@ import { getErrorMessage } from "@/lib/apiError";
 import { avatarFor } from "@/lib/images";
 import { NAV_ITEMS } from "@/lib/nav";
 import type { StoredUser } from "@/lib/types";
-
-interface LoginAttempt {
-  email: string;
-  ip_address: string | null;
-  user_agent: string;
-  successful: boolean;
-  attempted_at: string;
-}
-
-function useLoginAudit() {
-  return useQuery<LoginAttempt[]>({
-    queryKey: ["login-audit"],
-    queryFn: async () => {
-      const { data } = await api.get("/auth/login-audit/");
-      return data;
-    },
-  });
-}
 
 const inputCls =
   "w-full rounded-md border border-border-strong bg-surface px-3 py-2.5 text-sm text-content placeholder:text-content-muted focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-ring/25";
@@ -78,7 +52,6 @@ export default function SettingsPage() {
   const { user: rawUser, logout, updateUser } = useAuth();
   const user = rawUser as StoredUser | null;
   const qc = useQueryClient();
-  const { data: audit, isLoading, isError, refetch } = useLoginAudit();
   const { prefs, setView, resetViews } = useViewPreferences();
   const togglableItems = NAV_ITEMS.filter((i) => i.togglable);
   const hiddenCount = togglableItems.filter((i) => !prefs[i.key]).length;
@@ -132,8 +105,6 @@ export default function SettingsPage() {
     }
   };
 
-  // The API sends everyone's sign-ins only to those allowed the activity log.
-  const seesEveryone = can(user, CAP.VIEW_ACTIVITY);
   const displayUserName = userName(user) || "User";
   const role = roleLabel(user);
 
@@ -142,7 +113,7 @@ export default function SettingsPage() {
       <PageHeader
         eyebrow="Preferences"
         title="Settings"
-        description="Edit your profile, change your password, and review login activity."
+        description="Edit your profile, change your password, and choose what you see."
       />
 
       {/* Profile card */}
@@ -366,69 +337,8 @@ export default function SettingsPage() {
         </ul>
       </Card>
 
-      {/* Login audit */}
-      <Card variant="glass" padding="md">
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-coral-500" />
-            <CardTitle>{seesEveryone ? "Login activity (everyone)" : "Your sign-ins"}</CardTitle>
-          </div>
-          {audit && <Badge tone="neutral">{audit.length} recent attempts</Badge>}
-        </CardHeader>
-
-        {isLoading ? (
-          <div className="space-y-2">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-14" />
-            ))}
-          </div>
-        ) : isError ? (
-          <ErrorState
-            title="Login activity could not be loaded."
-            description="This is a security view — try again to see recent sign-in attempts."
-            onRetry={() => refetch()}
-          />
-        ) : !audit?.length ? (
-          <EmptyState
-            icon={<Shield className="h-5 w-5" />}
-            title="No login attempts recorded"
-            description="Activity will appear here."
-          />
-        ) : (
-          <Table minWidth={640}>
-            <THead>
-              <TR>
-                <TH>Status</TH>
-                <TH>Email</TH>
-                <TH>IP address</TH>
-                <TH>Time</TH>
-              </TR>
-            </THead>
-            <TBody>
-              {audit.map((a, i) => (
-                <TR key={i}>
-                  <TD>
-                    {a.successful ? (
-                      <Badge tone="sage" withDot>
-                        <CheckCircle2 className="h-3 w-3" />
-                        Success
-                      </Badge>
-                    ) : (
-                      <Badge tone="unpaid" withDot>
-                        <XCircle className="h-3 w-3" />
-                        Failed
-                      </Badge>
-                    )}
-                  </TD>
-                  <TD>{a.email}</TD>
-                  <TD className="font-mono text-[11px] text-ink-500">{a.ip_address || "—"}</TD>
-                  <TD className="text-ink-500">{new Date(a.attempted_at).toLocaleString()}</TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
-        )}
-      </Card>
+      {/* Everyone's sign-ins live on the Activity Log; those without it still see their own. */}
+      {!can(user, CAP.VIEW_ACTIVITY) && <LoginActivityCard title="Your sign-ins" />}
     </div>
   );
 }

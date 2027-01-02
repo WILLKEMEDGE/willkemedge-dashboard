@@ -46,8 +46,9 @@ test.beforeEach(async ({ page }) => {
   }, OWNER);
 });
 
+// Payments are dated October 2026; the page opens on recent months only, so ask for all.
 test("void dialog opens on screen from the tenant page", async ({ page }) => {
-  await page.goto("/tenants/1");
+  await page.goto("/tenants/1?pay=all");
   await page.getByRole("button", { name: /Void payment of KES 3000/ }).click();
 
   const heading = page.getByText("Void payment", { exact: true });
@@ -59,7 +60,7 @@ test("void dialog opens on screen from the tenant page", async ({ page }) => {
 });
 
 test("a voided payment stays on the tenant page, marked void", async ({ page }) => {
-  await page.goto("/tenants/1");
+  await page.goto("/tenants/1?pay=all");
   await expect(page.getByText("Paid to the wrong unit — meant for RB405")).toBeVisible();
   // Only the live payment can be voided; the voided one has no button.
   await expect(page.getByRole("button", { name: /Void payment of KES 3000/ })).toHaveCount(1);
