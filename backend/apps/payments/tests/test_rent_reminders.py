@@ -128,3 +128,71 @@ class TestRentReminders:
         note = TenantNotification.objects.get(template_key="rent_reminder")
         assert note.provider_message_id == "ATXid_test123"
         assert "ATXid_test123" in note.provider_response
+
+    def _bill(self, tenant, *, paid="0"):
+        from apps.payments.models import Payment, PaymentSource
+
+        balance = Decimal("20000") - Decimal(paid)
+        Arrears.objects.create(
+            tenant=tenant, period_month=6, period_year=2026, expected_rent=Decimal("20000"),
+            amount_paid=Decimal(paid), balance=balance, is_cleared=not balance,
+        )
+        if Decimal(paid):
+            Payment.objects.create(
+                tenant=tenant, amount=Decimal(paid), payment_date=date(2026, 6, 2),
+                period_month=6, period_year=2026, source=PaymentSource.CASH, reference="PART-1",
+            )
+
+    def test_quotes_what_is_left_to_pay_and_where_to_pay_it(self, building):
+        from apps.payments.models import UtilityCharge
+
+        tenant = _make_tenant(building, due_day=18)
+        self._bill(tenant, paid="12000")
+        UtilityCharge.objects.create(
+            tenant=tenant, label="Water", amount=Decimal("750"), period_month=6, period_year=2026,
+            posting_date=date(2026, 6, 1),
+        )
+        assert _run() == 1
+        body = TenantNotification.objects.get(tenant=tenant).body
+        assert "KES 8,750" in body  # 20,000 rent less 12,000 paid, plus water
+        assert "20,000" not in body
+        assert "Paybill 400222, Account 90290#RB-T1" in body
+
+    def test_rent_starting_in_a_later_month_is_not_asked_for_now(self, building):
+        tenant = _make_tenant(building, due_day=18)
+        Tenant.objects.filter(pk=tenant.pk).update(first_rent_month=date(2026, 7, 1))
+        assert _run() == 0
+
+    @pytest.mark.parametrize("held_by", ["switch off", "no credit"])
+    def test_one_that_did_not_go_is_sent_the_next_day(self, building, settings, held_by):
+        tenant = _make_tenant(building, due_day=18)
+        self._bill(tenant)
+        if held_by == "switch off":
+            settings.SMS_ENABLED = False
+            assert _run() == 0
+            settings.SMS_ENABLED = True
+        else:
+            with patch("apps.payments.notification_services.send_sms",
+                       side_effect=RuntimeError("InsufficientBalance")):
+                assert _run() == 0
+        assert TenantNotification.objects.get().status != NotificationStatus.SENT
+
+        # They pay part of it in between: the retry must not quote the old figure.
+        Arrears.objects.all().delete()
+        self._bill(tenant, paid="5000")
+        assert _run(date(2026, 6, 16)) == 1
+
+        note = TenantNotification.objects.get()  # the same row, not a second one
+        assert (note.status, note.error) == (NotificationStatus.SENT, "")
+        assert "15,000" in note.body
+        assert _run(date(2026, 6, 17)) == 0
+
+    def test_a_held_reminder_is_dropped_once_they_pay(self, building, settings):
+        tenant = _make_tenant(building, due_day=18)
+        self._bill(tenant)
+        settings.SMS_ENABLED = False
+        assert _run() == 0
+        settings.SMS_ENABLED = True
+        Arrears.objects.all().delete()
+        self._bill(tenant, paid="20000")
+        assert _run(date(2026, 6, 16)) == 0

@@ -46,8 +46,13 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        from apps.payments.models import TenantNotification
-        from apps.payments.reminder_rules import overdue_rent, rent_reminder_due
+        from apps.payments.reminder_rules import (
+            already_sent,
+            amount_owed,
+            overdue_rent,
+            reminder_key,
+            rent_reminder_due,
+        )
         from apps.payments.tasks import billable_active_tenants
 
         if options["date"]:
@@ -77,15 +82,16 @@ class Command(BaseCommand):
 
         # -- rent reminders ------------------------------------------------
         rent_due, rent_dedupe = [], []
+        owed = {}
         for tenant in reachable:
             due_date = rent_reminder_due(tenant, today, lead_days)
             if due_date is None:
                 continue
-            key = f"rent_reminder:{tenant.id}:{due_date:%Y-%m}"
-            if TenantNotification.objects.filter(dedupe_key=key).exists():
+            if already_sent(reminder_key("rent_reminder", tenant, due_date)):
                 rent_dedupe.append(tenant)
             else:
                 rent_due.append(tenant)
+                owed[tenant.pk] = amount_owed(tenant, today)
 
         self.stdout.write(self.style.MIGRATE_HEADING("\nrent-reminders  (08:00 EAT)"))
         self.stdout.write(f"  would send             : {len(rent_due)}")
@@ -96,24 +102,21 @@ class Command(BaseCommand):
         if show_all:
             self._name_them(
                 rent_due,
-                lambda t: f"due {min(int(t.due_day or 5), last_day)}",
+                lambda t: f"due {min(int(t.due_day or 5), last_day)}  KES {owed[t.pk]:,.0f}",
             )
 
         # -- arrears reminders ---------------------------------------------
         overdue, overdue_dedupe = [], []
-        owed = {}
         owed_total = ZERO
         for tenant in reachable:
-            arrears = overdue_rent(tenant, today)
-            if arrears is None:
+            if overdue_rent(tenant, today) is None:
                 continue
-            key = f"rent_overdue:{tenant.id}:{today.year}-{today.month:02d}"
-            if TenantNotification.objects.filter(dedupe_key=key).exists():
+            if already_sent(reminder_key("rent_overdue", tenant, today)):
                 overdue_dedupe.append(tenant)
             else:
                 overdue.append(tenant)
-                owed[tenant.pk] = arrears.balance
-                owed_total += arrears.balance
+                owed[tenant.pk] = amount_owed(tenant, today)
+                owed_total += owed[tenant.pk]
 
         self.stdout.write(self.style.MIGRATE_HEADING("\narrears-reminders  (09:00 EAT)"))
         self.stdout.write(f"  would send             : {len(overdue)}")
@@ -123,7 +126,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  total quoted as owed   : KES {owed_total:,.2f}")
         if overdue:
             self.stdout.write(
-                f"  largest single demand  : KES {max(owed.values()):,.2f}"
+                f"  largest single demand  : KES {max(owed[t.pk] for t in overdue):,.2f}"
             )
             self.stdout.write(self.style.WARNING(
                 "  ^ each of these is told to 'settle immediately'. Check the figures "

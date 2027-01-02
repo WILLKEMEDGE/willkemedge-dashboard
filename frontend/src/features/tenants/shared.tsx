@@ -238,6 +238,8 @@ export function fillPlaceholders(text: string, t: TenantListItem): string {
   const dueDay = t.due_day || 5;
   const dueDate = `${year}-${String(month).padStart(2, "0")}-${String(dueDay).padStart(2, "0")}`;
   const first = t.first_name || t.full_name.split(" ")[0] || "";
+  // A figure this login may not see stays a placeholder; the server fills it in.
+  const balance = t.balance == null ? "{balance}" : Math.max(0, Number(t.balance)).toLocaleString();
   return text
     .replaceAll("{tenant_name}", t.full_name)
     .replaceAll("{first_name}", first)
@@ -246,7 +248,8 @@ export function fillPlaceholders(text: string, t: TenantListItem): string {
     .replaceAll("{month}", String(month))
     .replaceAll("{year}", String(year))
     .replaceAll("{amount}", Number(t.monthly_rent).toLocaleString())
-    .replaceAll("{balance}", Number(t.balance).toLocaleString())
+    .replaceAll("{balance}", balance)
+    .replaceAll("{pay_to}", t.pay_to ?? "{pay_to}")
     .replaceAll("{due_date}", dueDate);
 }
 
