@@ -705,6 +705,36 @@ def generate_monthly_arrears() -> int:
 # Rent reminders (Feature 5) — SMS N days before each tenant's due day
 # ---------------------------------------------------------------------------
 
+def _send_reminder(tenant, template: dict, dedupe_key: str, today) -> bool:
+    """Text one reminder and record it. True when it went.
+
+    An earlier attempt that did not go is reused rather than added to, so a
+    fortnight with messaging off leaves one row per tenant in the history and
+    not fourteen. The wording is filled in afresh: they may have paid part of
+    it since.
+    """
+    from .models import NotificationChannel, NotificationStatus, TenantNotification
+    from .notification_services import dispatch_notification
+    from .reminder_rules import amount_owed
+
+    notification = (
+        TenantNotification.objects.filter(dedupe_key=dedupe_key)
+        .exclude(status=NotificationStatus.SENT)
+        .first()
+    ) or TenantNotification(tenant=tenant, dedupe_key=dedupe_key)
+    notification.channel = NotificationChannel.SMS
+    notification.template_key = template["key"]
+    notification.subject = template["subject"]
+    notification.body = template["body"].replace(
+        "{balance}", f"{amount_owed(tenant, today):,.0f}"
+    )
+    notification.status = NotificationStatus.PENDING
+    notification.error = ""
+    notification.save()
+    dispatch_notification(notification)
+    return notification.status == NotificationStatus.SENT
+
+
 @shared_task
 def send_rent_reminders() -> int:
     """
@@ -714,15 +744,15 @@ def send_rent_reminders() -> int:
 
     Idempotent: one reminder per tenant per period, keyed by dedupe_key, so
     re-running the job (or a missed-then-recovered scheduler) never double-sends.
+    One that was held back or failed is tried again the next day, while the
+    rent is still unpaid and the window is open.
     The Africa's Talking delivery receipt is persisted on the notification by
     dispatch_notification.
     """
     from django.conf import settings
 
-    from .models import NotificationChannel, NotificationStatus, TenantNotification
-    from .notification_services import dispatch_notification
     from .notification_templates import get_template
-    from .reminder_rules import rent_reminder_due
+    from .reminder_rules import already_sent, reminder_key, rent_reminder_due
 
     lead_days = int(getattr(settings, "RENT_REMINDER_LEAD_DAYS", 3))
     today = timezone.localdate()
@@ -737,22 +767,10 @@ def send_rent_reminders() -> int:
         if due_date is None:
             continue
 
-        dedupe_key = f"rent_reminder:{tenant.id}:{due_date:%Y-%m}"
-        if TenantNotification.objects.filter(dedupe_key=dedupe_key).exists():
+        key = reminder_key(template["key"], tenant, due_date)
+        if already_sent(key):
             continue
-
-        notification = TenantNotification.objects.create(
-            tenant=tenant,
-            channel=NotificationChannel.SMS,
-            subject=template["subject"],
-            body=template["body"],
-            template_key="rent_reminder",
-            dedupe_key=dedupe_key,
-            status=NotificationStatus.PENDING,
-        )
-        dispatch_notification(notification)
-        notification.refresh_from_db()
-        if notification.status == NotificationStatus.SENT:
+        if _send_reminder(tenant, template, key, today):
             sent += 1
 
     logger.info("send_rent_reminders: sent %d reminders (lead=%d days)", sent, lead_days)
@@ -772,12 +790,11 @@ def send_arrears_reminders() -> int:
 
     Unpaid is sourced from the canonical Arrears row for the current period
     (so the figure matches the tenant statement). One reminder per tenant per
-    period via dedupe_key — re-running the job never double-sends.
+    period via dedupe_key — re-running the job never double-sends. One that was
+    held back or failed is tried again each day until the month ends.
     """
-    from .models import NotificationChannel, NotificationStatus, TenantNotification
-    from .notification_services import dispatch_notification
     from .notification_templates import get_template
-    from .reminder_rules import overdue_rent
+    from .reminder_rules import already_sent, overdue_rent, reminder_key
 
     today = timezone.localdate()
     template = get_template("rent_overdue")
@@ -790,22 +807,10 @@ def send_arrears_reminders() -> int:
         if overdue_rent(tenant, today) is None:
             continue
 
-        dedupe_key = f"rent_overdue:{tenant.id}:{today:%Y-%m}"
-        if TenantNotification.objects.filter(dedupe_key=dedupe_key).exists():
+        key = reminder_key(template["key"], tenant, today)
+        if already_sent(key):
             continue
-
-        notification = TenantNotification.objects.create(
-            tenant=tenant,
-            channel=NotificationChannel.SMS,
-            subject=template["subject"],
-            body=template["body"],
-            template_key="rent_overdue",
-            dedupe_key=dedupe_key,
-            status=NotificationStatus.PENDING,
-        )
-        dispatch_notification(notification)
-        notification.refresh_from_db()
-        if notification.status == NotificationStatus.SENT:
+        if _send_reminder(tenant, template, key, today):
             sent += 1
 
     logger.info("send_arrears_reminders: sent %d arrears reminders", sent)

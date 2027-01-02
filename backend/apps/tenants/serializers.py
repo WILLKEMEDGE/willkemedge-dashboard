@@ -6,6 +6,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from apps.payments.models import PaymentSource
+from apps.payments.notification_services import payment_instruction
 
 from .models import DocumentType, Tenant, TenantDocument
 
@@ -193,6 +194,8 @@ class TenantListSerializer(HidesMoneyMixin, serializers.ModelSerializer):
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     kyc_status_display = serializers.CharField(source="get_kyc_status_display", read_only=True)
     balance = serializers.SerializerMethodField()
+    # Where this tenant pays, for the message preview behind "Remind".
+    pay_to = serializers.SerializerMethodField()
     payment_status = serializers.SerializerMethodField()
 
     class Meta:
@@ -202,7 +205,7 @@ class TenantListSerializer(HidesMoneyMixin, serializers.ModelSerializer):
             "unit", "unit_label", "building_name", "building_id",
             "monthly_rent", "deposit_paid", "due_day", "is_billable",
             "status", "status_display",
-            "kyc_status", "kyc_status_display", "balance", "payment_status",
+            "kyc_status", "kyc_status_display", "balance", "pay_to", "payment_status",
             "move_in_date", "move_out_date", "notice_date", "intended_move_out_date",
 
         ]
@@ -214,6 +217,9 @@ class TenantListSerializer(HidesMoneyMixin, serializers.ModelSerializer):
         if balance is None:
             balance = outstanding_balance(obj)
         return balance or 0
+
+    def get_pay_to(self, obj):
+        return payment_instruction(obj)
 
     def get_balance(self, obj):
         return _money(self._rent_roll(obj))
@@ -254,6 +260,9 @@ class TenantDetailSerializer(HidesMoneyMixin, serializers.ModelSerializer):
     # Payment analytics
     total_paid = serializers.SerializerMethodField()
     total_arrears = serializers.SerializerMethodField()
+    # As on the list: the "Remind" preview quotes both.
+    balance = serializers.SerializerMethodField()
+    pay_to = serializers.SerializerMethodField()
     # Mirrors TenantListSerializer. The detail page drives its arrears styling
     # and the "Remind" button off this field; omitting it left every tenant
     # reading as `undefined` — arrears rendered in the green "all paid" colour
@@ -290,7 +299,7 @@ class TenantDetailSerializer(HidesMoneyMixin, serializers.ModelSerializer):
             "status", "status_display", "move_out_notes", "notes",
             "kyc_status", "kyc_status_display", "kyc_complete", "kyc_missing_items",
             "kyc_verified_at", "kyc_verified_by", "kyc_verified_by_name", "kyc_notes",
-            "documents", "total_paid", "total_arrears", "payment_status",
+            "documents", "total_paid", "total_arrears", "balance", "pay_to", "payment_status",
             "tenancies",
             "created_at", "updated_at",
         ]
@@ -298,6 +307,12 @@ class TenantDetailSerializer(HidesMoneyMixin, serializers.ModelSerializer):
             "status", "move_out_date", "move_out_notes", "created_at", "updated_at",
             "kyc_status", "kyc_verified_at", "kyc_verified_by", "kyc_notes",
         ]
+
+    def get_balance(self, obj):
+        return _money(current_rent_roll_balance(obj))
+
+    def get_pay_to(self, obj):
+        return payment_instruction(obj)
 
     def get_space_units(self, obj):
         return [

@@ -77,6 +77,24 @@ DEFAULT_PAYBILL_ACCOUNT_FORMAT = "90290#{unit}"
 
 
 
+def paybill_details(unit) -> tuple[str, str]:
+    """The paybill ``(number, account)`` the tenant of ``unit`` pays into.
+
+    Number and account travel together. A building that configures its own
+    paybill owns its account format too: blank there is a deliberate "this
+    paybill takes no account". But a building that has configured neither used
+    to fall back to the Wilkem paybill while leaving the account blank,
+    printing a paybill the tenant cannot pay into correctly.
+    """
+    building = unit.building
+    if building.paybill_number:
+        return building.paybill_number, building.paybill_account_for(unit.label)
+    return (
+        DEFAULT_PAYBILL_NUMBER,
+        DEFAULT_PAYBILL_ACCOUNT_FORMAT.replace("{unit}", unit.label or ""),
+    )
+
+
 def _money(value) -> Decimal:
     return (Decimal(value) if value is not None else ZERO).quantize(Decimal("0.01"))
 
@@ -770,17 +788,7 @@ def build_statement(
 
     # Payment options: prefer per-building values, fall back to the Wilkem
     # Ventures defaults so the statement never shows the placeholder text.
-    # Number and account travel together. A building that configures its own
-    # paybill owns its account format too — blank there is a deliberate "this
-    # paybill takes no account". But a building that has configured neither
-    # used to fall back to the Wilkem paybill while leaving the account blank,
-    # printing a paybill the tenant cannot pay into correctly.
-    if building.paybill_number:
-        paybill_number = building.paybill_number
-        paybill_account = building.paybill_account_for(unit.label)
-    else:
-        paybill_number = DEFAULT_PAYBILL_NUMBER
-        paybill_account = DEFAULT_PAYBILL_ACCOUNT_FORMAT.replace("{unit}", unit.label or "")
+    paybill_number, paybill_account = paybill_details(unit)
     bank_name = building.bank_name or DEFAULT_BANK_NAME
     bank_branch = building.bank_branch or DEFAULT_BANK_BRANCH
     bank_account = building.bank_account or DEFAULT_BANK_ACCOUNT

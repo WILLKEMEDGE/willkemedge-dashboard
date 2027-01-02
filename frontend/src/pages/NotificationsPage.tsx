@@ -50,8 +50,9 @@ const SMART_INSERTS = [
   { label: "Building name", value: "{building_name}", example: "e.g. Maple Court" },
   { label: "Month", value: "{month}", example: "e.g. May" },
   { label: "Year", value: "{year}", example: "e.g. 2026" },
-  { label: "Amount owed", value: "{amount}", example: "e.g. KES 15,000" },
-  { label: "Balance remaining", value: "{balance}", example: "e.g. KES 5,000" },
+  { label: "Monthly rent", value: "{amount}", example: "e.g. 15,000" },
+  { label: "Balance owed", value: "{balance}", example: "e.g. 5,000" },
+  { label: "How to pay", value: "{pay_to}", example: "e.g. M-Pesa Paybill 400222, Account 90290#A3" },
   { label: "Due date", value: "{due_date}", example: "e.g. 5th May 2026" },
 ];
 
@@ -460,8 +461,9 @@ export default function NotificationsPage() {
                   .replace("{building_name}", "Maple Court")
                   .replace("{month}", "May")
                   .replace("{year}", "2026")
-                  .replace("{amount}", "KES 15,000")
-                  .replace("{balance}", "KES 5,000")
+                  .replace("{amount}", "15,000")
+                  .replace("{balance}", "5,000")
+                  .replace("{pay_to}", "M-Pesa Paybill 400222, Account 90290#A3")
                   .replace("{due_date}", "5th May 2026")}
               </p>
             </div>

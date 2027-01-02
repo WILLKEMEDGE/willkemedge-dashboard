@@ -135,6 +135,8 @@ export interface TenantListItem {
   kyc_status: KycStatus;
   kyc_status_display: string;
   balance: string;
+  /** Where this tenant pays: "M-Pesa Paybill 400222, Account 90290#DON1A". */
+  pay_to?: string;
   payment_status: "paid" | "in_arrears";
   move_in_date: string;
   move_out_date: string | null;

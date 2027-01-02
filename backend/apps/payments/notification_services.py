@@ -42,6 +42,7 @@ def resolve_placeholders(text: str, tenant: Tenant) -> str:
         "amount": f"{amount:,.0f}",
         "balance": f"{balance:,.0f}",
         "due_date": due_date,
+        "pay_to": payment_instruction(tenant),
     }
     try:
         return text.format(**values)
@@ -62,26 +63,25 @@ def _at_message_id(receipt: dict) -> str:
 
 
 def _current_balance(tenant: Tenant) -> Decimal:
-    """Total unpaid balance across the open arrears rows that have fallen due.
+    """What the tenant owes today: the rent roll's figure, water included.
 
-    Periods after the current month are excluded. Billing runs a month ahead of
-    the calendar (see billing_calendar), so from the 25th every tenant carries a
-    row for next month; counting it here would have every reminder SMS quote a
-    balance a full month's rent too high for the last week of every month.
+    The same figure the rent roll and the tenant list show, so a reminder
+    cannot quote one amount and the office another. Next month's rent, raised
+    from the 25th, is not in it. A tenant in credit owes nothing.
     """
-    from django.db.models import Sum
+    from .monthly_ledger import current_balance
 
-    from . import books
-    from .models import Arrears
-    from .monthly_ledger import upto_current_period
+    return max(current_balance(tenant, today=timezone.localdate()), Decimal("0"))
 
-    total = (
-        Arrears.objects.filter(books.arrears_q(), tenant=tenant, is_cleared=False)
-        .filter(upto_current_period(timezone.localdate()))
-        .aggregate(total=Sum("balance"))
-        .get("total")
-    )
-    return total or Decimal("0")
+
+def payment_instruction(tenant: Tenant) -> str:
+    """Where to pay, as it reads inside a message: paybill and account number."""
+    from .statement_service import paybill_details
+
+    if not tenant.unit_id:
+        return "M-Pesa Paybill"
+    number, account = paybill_details(tenant.unit)
+    return f"M-Pesa Paybill {number}" + (f", Account {account}" if account else "")
 
 
 def dispatch_notification(
