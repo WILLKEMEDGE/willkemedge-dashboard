@@ -1,6 +1,8 @@
 import { ChevronDown, ChevronRight, History, Lock, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
+import LoginActivityCard from "@/components/LoginActivityCard";
 import {
   Badge,
   Button,
@@ -28,6 +30,7 @@ import {
   type ActivityRow,
   type ActivitySource,
 } from "@/lib/activity";
+import { cn } from "@/lib/cn";
 
 const selectCls =
   "w-full rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-content focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-ring/25";
@@ -136,8 +139,21 @@ function byDay(groups: ActivityGroup[]): { day: string; groups: ActivityGroup[] 
   return days;
 }
 
+const TABS = [
+  { key: "actions", label: "Actions" },
+  { key: "sign-ins", label: "Sign-ins" },
+] as const;
+type TabKey = (typeof TABS)[number]["key"];
+
 export default function ActivityPage() {
   const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const tab: TabKey = params.get("tab") === "sign-ins" ? "sign-ins" : "actions";
+  const setTab = (key: TabKey) => {
+    const next = new URLSearchParams(params);
+    next.set("tab", key);
+    setParams(next, { replace: true });
+  };
   const [filters, setFilters] = useState<ActivityFilters>({});
   const [search, setSearch] = useState("");
 
@@ -152,7 +168,7 @@ export default function ActivityPage() {
   // The owner, the superadmin and an auditor - or anyone given the activity log.
   const isOwner = can(user, CAP.VIEW_ACTIVITY);
   const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useActivity(filters, isOwner);
+    useActivity(filters, isOwner && tab === "actions");
 
   const people = data?.pages[0]?.people ?? [];
   const days = useMemo(
@@ -188,132 +204,155 @@ export default function ActivityPage() {
         description="Everything done in the system: who did it, when, and from which device. Nothing here can be edited or deleted. Only you can see this page."
       />
 
-      <Card padding="sm">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-            <label htmlFor="activity-search" className={labelCls}>Search</label>
-            <Input
-              id="activity-search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Unit, tenant, person…"
-              leftIcon={<Search className="h-4 w-4" />}
-            />
-          </div>
-          <div className="min-w-0">
-            <label htmlFor="activity-person" className={labelCls}>Person</label>
-            <select
-              id="activity-person"
-              value={filters.actor ?? ""}
-              onChange={(e) => set({ actor: e.target.value || undefined })}
-              className={selectCls}
-            >
-              <option value="">Everyone</option>
-              {people.map((p) => (
-                <option key={p.id} value={String(p.id)}>
-                  {p.label} ({p.role})
-                </option>
-              ))}
-              <option value="system">System (no one signed in)</option>
-            </select>
-          </div>
-          <div className="min-w-0">
-            <label htmlFor="activity-source" className={labelCls}>Done through</label>
-            <select
-              id="activity-source"
-              value={filters.source ?? ""}
-              onChange={(e) => set({ source: (e.target.value || "") as ActivitySource | "" })}
-              className={selectCls}
-            >
-              <option value="">Anywhere</option>
-              {(Object.keys(SOURCE_LABELS) as ActivitySource[]).map((s) => (
-                <option key={s} value={s}>{SOURCE_LABELS[s]}</option>
-              ))}
-            </select>
-          </div>
-          <DatePicker
-            label="From"
-            value={filters.date_from ?? ""}
-            onChange={(e) => set({ date_from: e.target.value || undefined })}
-            wrapperClassName="min-w-0"
-          />
-          <DatePicker
-            label="To"
-            value={filters.date_to ?? ""}
-            onChange={(e) => set({ date_to: e.target.value || undefined })}
-            wrapperClassName="min-w-0"
-          />
-          <div className="flex min-w-0 items-end gap-3 pb-2">
-            <Switch
-              id="activity-money"
-              checked={Boolean(filters.financial)}
-              onChange={(v) => set({ financial: v || undefined })}
-              label="Money only"
-            />
-            <label htmlFor="activity-money" className="text-sm text-ink-700">Money only</label>
-            {filtered && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="ml-auto"
-                onClick={() => {
-                  setSearch("");
-                  setFilters({});
-                }}
-              >
-                Clear
-              </Button>
+      <div className="glass -mx-1 flex gap-1 overflow-x-auto rounded-xl p-1" role="tablist">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => setTab(t.key)}
+            className={cn(
+              "whitespace-nowrap rounded-md px-4 py-2 text-xs font-medium transition-all",
+              tab === t.key ? "bg-ink-900 text-canvas shadow-float" : "text-ink-600 hover:text-ink-900",
             )}
-          </div>
-        </div>
-      </Card>
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-      <Card padding="sm">
-        {isLoading ? (
-          <div className="space-y-2">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-12" />
-            ))}
-          </div>
-        ) : isError ? (
-          <ErrorState
-            title="The activity log could not be loaded."
-            onRetry={() => void refetch()}
-          />
-        ) : !days.length ? (
-          <EmptyState
-            icon={<History className="h-5 w-5" />}
-            title={filtered ? "Nothing matches these filters" : "Nothing recorded yet"}
-            description={
-              filtered
-                ? "Try a wider date range, or clear the filters."
-                : "Actions appear here as soon as anyone signs in and changes something."
-            }
-          />
-        ) : (
-          <div className="space-y-5">
-            {days.map(({ day, groups }) => (
-              <section key={day}>
-                <h2 className="border-b border-border pb-2 text-xs font-semibold uppercase tracking-wider text-ink-500">
-                  {day}
-                </h2>
-                <ul className="divide-y divide-border">
-                  {groups.map((g) => (
-                    <Entry key={g.key} group={g} />
+      {tab === "sign-ins" ? (
+        <LoginActivityCard title="Login activity (everyone)" />
+      ) : (
+        <>
+          <Card padding="sm">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+                <label htmlFor="activity-search" className={labelCls}>Search</label>
+                <Input
+                  id="activity-search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Unit, tenant, person…"
+                  leftIcon={<Search className="h-4 w-4" />}
+                />
+              </div>
+              <div className="min-w-0">
+                <label htmlFor="activity-person" className={labelCls}>Person</label>
+                <select
+                  id="activity-person"
+                  value={filters.actor ?? ""}
+                  onChange={(e) => set({ actor: e.target.value || undefined })}
+                  className={selectCls}
+                >
+                  <option value="">Everyone</option>
+                  {people.map((p) => (
+                    <option key={p.id} value={String(p.id)}>
+                      {p.label} ({p.role})
+                    </option>
                   ))}
-                </ul>
-              </section>
-            ))}
-            {hasNextPage && (
-              <div className="flex justify-center pt-2">
-                <Button variant="outline" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>
-                  {isFetchingNextPage ? "Loading…" : "Show older"}
-                </Button>
+                  <option value="system">System (no one signed in)</option>
+                </select>
+              </div>
+              <div className="min-w-0">
+                <label htmlFor="activity-source" className={labelCls}>Done through</label>
+                <select
+                  id="activity-source"
+                  value={filters.source ?? ""}
+                  onChange={(e) => set({ source: (e.target.value || "") as ActivitySource | "" })}
+                  className={selectCls}
+                >
+                  <option value="">Anywhere</option>
+                  {(Object.keys(SOURCE_LABELS) as ActivitySource[]).map((s) => (
+                    <option key={s} value={s}>{SOURCE_LABELS[s]}</option>
+                  ))}
+                </select>
+              </div>
+              <DatePicker
+                label="From"
+                value={filters.date_from ?? ""}
+                onChange={(e) => set({ date_from: e.target.value || undefined })}
+                wrapperClassName="min-w-0"
+              />
+              <DatePicker
+                label="To"
+                value={filters.date_to ?? ""}
+                onChange={(e) => set({ date_to: e.target.value || undefined })}
+                wrapperClassName="min-w-0"
+              />
+              <div className="flex min-w-0 items-end gap-3 pb-2">
+                <Switch
+                  id="activity-money"
+                  checked={Boolean(filters.financial)}
+                  onChange={(v) => set({ financial: v || undefined })}
+                  label="Money only"
+                />
+                <label htmlFor="activity-money" className="text-sm text-ink-700">Money only</label>
+                {filtered && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="ml-auto"
+                    onClick={() => {
+                      setSearch("");
+                      setFilters({});
+                    }}
+                  >
+                    Clear
+                  </Button>
+                )}
+              </div>
+            </div>
+          </Card>
+
+          <Card padding="sm">
+            {isLoading ? (
+              <div className="space-y-2">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <Skeleton key={i} className="h-12" />
+                ))}
+              </div>
+            ) : isError ? (
+              <ErrorState
+                title="The activity log could not be loaded."
+                onRetry={() => void refetch()}
+              />
+            ) : !days.length ? (
+              <EmptyState
+                icon={<History className="h-5 w-5" />}
+                title={filtered ? "Nothing matches these filters" : "Nothing recorded yet"}
+                description={
+                  filtered
+                    ? "Try a wider date range, or clear the filters."
+                    : "Actions appear here as soon as anyone signs in and changes something."
+                }
+              />
+            ) : (
+              <div className="space-y-5">
+                {days.map(({ day, groups }) => (
+                  <section key={day}>
+                    <h2 className="border-b border-border pb-2 text-xs font-semibold uppercase tracking-wider text-ink-500">
+                      {day}
+                    </h2>
+                    <ul className="divide-y divide-border">
+                      {groups.map((g) => (
+                        <Entry key={g.key} group={g} />
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+                {hasNextPage && (
+                  <div className="flex justify-center pt-2">
+                    <Button variant="outline" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>
+                      {isFetchingNextPage ? "Loading…" : "Show older"}
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        )}
-      </Card>
+          </Card>
+        </>
+      )}
     </div>
   );
 }
